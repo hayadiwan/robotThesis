@@ -32,6 +32,7 @@ def distanceMatrix(endWeights, poses):
 				dist = distance([poses[0][i], poses[1][i]], [poses[0][j], poses[1][j]])
 				endWeights[i][j] = dist
 				average[i][j] = dist + average[i][j]
+				distDiff[i][j]+= math.pow((L[i][j] - dist), 2)
 
 	return endWeights
 
@@ -56,7 +57,7 @@ def countNotCalculated(listX):
 iterations = 1000 #Run the simulation/experiment for 5000 steps (5000*0.033 ~= 2min 45sec)
 N=int(sys.argv[1]) #Number of robots to use, this must stay 4 unless the Laplacian is changed.
 
-waypoints = np.array([[0.8],[-0.8]]) #Waypoints the leader moves to.
+waypoints = np.array([[0],[-0.8]]) #Waypoints the leader moves to.
 close_enough = 0.03; #How close the leader must get to the waypoint to move to the next one.
 
 #START FILE READ NEW
@@ -65,7 +66,7 @@ L = [[0 for i in range(cols)] for j in range(rows)]
 startingXDist = [[0 for i in range(cols)] for j in range(rows)]
 startingYDist = [[0 for i in range(cols)] for j in range(rows)]
 
-with open('/Volumes/GoogleDrive/Shared drives/Multi-Robotics Research/Parser/initialCond.csv') as f:
+with open(sys.argv[2]) as f:
     content = f.readlines()
 # you may also want to remove whitespace characters like `\n` at the end of each line
 content = [x.strip() for x in content] 
@@ -106,6 +107,7 @@ startLinFile = startYinFile + N + 2
 tempIndex = 0
 for i in range (startLinFile, startLinFile+N):
 	tempM = content[i].split(",")
+	print(tempM)
 	for j in range (N):
 		L[tempIndex][j] = float(tempM[j]) 
 	tempIndex+=1
@@ -127,10 +129,14 @@ formation_control_gain = 10
 desired_distance = 0.3
 
 # Initial Conditions to Avoid Barrier Use in the Beginning.
-initial_conditions = np.array([xInit, yInit,[0, 0, 0]])
+third_vector = np.zeros(N)
+
+initial_conditions = np.array([xInit, yInit,third_vector])
+
+# print(initial_conditions)
 
 # Instantiate the Robotarium object with these parameters
-r = robotarium.Robotarium(number_of_robots=N, show_figure=True, initial_conditions=initial_conditions, sim_in_real_time=True)
+r = robotarium.Robotarium(number_of_robots=N, show_figure=False, initial_conditions=initial_conditions, sim_in_real_time=True)
 
 # Grab Robotarium tools to do simgle-integrator to unicycle conversions and collision avoidance
 # Single-integrator -> unicycle dynamics mapping
@@ -144,13 +150,16 @@ leader_controller = create_si_position_controller(velocity_magnitude_limit=0.1)
 rows, cols = (len(L), len(L)) 
 endWeights = [[0 for i in range(cols)] for j in range(rows)]
 positions = [[0 for i in range(cols)] for j in range(rows)]
-errors = [[0 for i in range(cols)] for j in range(rows)]
 currentDistance = [[0 for i in range(cols)] for j in range(rows)]
 average = np.zeros([rows, cols], dtype = float)
+distDiff = np.zeros([rows, cols], dtype = float)
 avgCorrect = np.zeros(len(L))
+error = np.zeros([rows, cols], dtype = float)
 
 leader = 0
 co_leader = 0
+
+print(L)
 
 for i in range (rows):
 	coCount = 0
@@ -163,67 +172,17 @@ for i in range (rows):
 	elif coCount == (len(L)-1):
 		co_leader = i
 
+print(leader)
+print(co_leader)
 #END NEW 
 
 fileDist = open("distances.csv", "w")
 filePos = open("pos.csv", "w")
-fileCorrect = open("correct.csv", "w")
-
-fileCorrect.write("iteration" + ",")
-for i in range (len(L)):
-	fileCorrect.write(str(i) + ", ")
-
-fileCorrect.write("\n")
 
 for t in range(iterations):
 	endWeights = distanceMatrix(endWeights, r.poses)
 	# print(average)
 	positions = distanceMatrix(positions, r.poses)
-
-	#NEW
-	fromCorrect = np.zeros(len(L))
-	correctPosX = np.zeros(len(L))
-	correctPosY = np.zeros(len(L))
-
-	for i in range (len(correctPosY)):
-		correctPosX[i] = 6
-		correctPosY[i] = 6
-
-	#co-leader case
-	xL = r.poses[0][leader]
-	yL = r.poses[1][leader]
-
-	# print(r.poses[0][leader])
-
-	correctPosX[leader] = xL
-	correctPosY[leader] = yL
-
-	correctPosX[co_leader] = xL + startingXDist[co_leader][leader]
-	correctPosY[co_leader] = yL + startingYDist[co_leader][leader]
-
-	fromCorrect[co_leader] = distance([r.poses[0][co_leader], r.poses[1][co_leader]], [correctPosX[co_leader], correctPosY[co_leader]])
-	avgCorrect[co_leader]+=fromCorrect[co_leader]
-
-	#start follower case here (maybe create a diff recursive method? or a while loop?)
-	while countNotCalculated(correctPosX) != 0:
-		for i in range (len(correctPosX)):
-			if correctPosX[i] == 6:
-				for j in range (len(L)):
-					if L[i][j] != 0 and correctPosX[j] != 6 and correctPosX[i] == 6:
-						correctPosX[i] = correctPosX[j] + startingXDist[i][j]
-						correctPosY[i] = correctPosY[j] + startingYDist[i][j]
-
-						fromCorrect[i] = distance([r.poses[0][i], r.poses[1][i]], [correctPosX[i], correctPosY[i]])
-						avgCorrect[i]+=fromCorrect[i]
-
-	fileCorrect.write(str(t) + ",")
-	for i in range (len(fromCorrect)):
-		# print(fromCorrect[i])
-		fileCorrect.write(str(fromCorrect[i]) + ", ")
-
-	fileCorrect.write("\n")
-
-	#END NEW
 
 	headers = "iteration,id,distances\n"
 	fileDist.write(headers)
@@ -270,11 +229,16 @@ for t in range(iterations):
 	count = 0
 
 	dxi[:,[leader]] = leader_controller(x[:2,[leader]], waypoint)
+	# print(r.poses[leader][0], ",", r.poses[leader][1])
+	# print(np.linalg.norm(x[:2,[leader]]))
 	if np.linalg.norm(x[:2,[leader]] - waypoint) < close_enough:
 		for i in range (len(average)):
 			for j in range (len(average)):
 				if i != j:
 					average[i][j] = average[i][j] / t
+					distDiff[i][j] = math.sqrt(distDiff[i][j] / t)
+					if(L[i][j] != 0):
+						error[i][j] = 100 * ((average[i][j] - L[i][j]) / L[i][j])
 
 		fileDist.write("average: ")
 		fileDist.write("\n")
@@ -285,10 +249,23 @@ for t in range(iterations):
 			fileDist.write("\n")
 		fileDist.write("\n")
 
-		fileCorrect.write("average distance from correct\n")
-		for i in range (len(avgCorrect)):
-			avgCorrect[i] = avgCorrect[i] / t
-			fileCorrect.write(str(avgCorrect[i]) + ",")
+		fileDist.write("error: ")
+		fileDist.write("\n")
+	
+		for ind in error:
+			for c in ind:
+				fileDist.write(str(c) + ",")
+			fileDist.write("\n")
+		fileDist.write("\n")
+
+		fileDist.write("RMSE: ")
+		fileDist.write("\n")
+	
+		for ind in distDiff:
+			for c in ind:
+				fileDist.write(str(c) + ",")
+			fileDist.write("\n")
+		fileDist.write("\n")
 
 		state = (state + 1)%4
 
@@ -310,7 +287,6 @@ for t in range(iterations):
 
 fileDist.close()
 filePos.close()
-fileCorrect.close()
 
 print("done")
 
