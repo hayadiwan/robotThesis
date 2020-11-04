@@ -3,10 +3,60 @@ File descriptions:
 ### robotThesis.sh ###
 runs simulations through bash scripting
 
-Process:
 1. generates g number of graphs for some value of n vertices (graphyGraph.py)
-2. generates random points for each vertex (3 different sets of random points generated for each directed graph)
+2. generates random points for each vertex (3 different sets of random points generated for each directed graph) (generate3randompoints.py)
 3. create initial conditions (createInitialConditions.py)
 4. runs leader follower (move as a formation) (lf.py)
 5. calculated final positions for each of the positions printed in leader follower file (finalCorrectPos.py)
 6. each step above is done 3*g times (3 times for each of the 3 random positions generated)
+
+
+### graphyGraph.py ###
+1. if n <= 4
+      - generate all possible combinations of 2n-3 edges on n vertices
+   else
+      - use graphs generated for (n-1) and add all combos of new vertex to each graph generated for (n-1)
+2. remove flexible graphs, remove isomorphic graphs
+3. direct all remaining graphs for each leader/co-leader edge
+4. remove isomorphic directed graphs, remove directed graphs with cycles
+5. print final list of persistent directed acyclic graphs (edges.csv)
+
+### generate3randompoints.py ###
+1. for each x/y for each of n vertices random coordinates are generated
+2. spot 0 in each array holds a tighter range of random coordinates to ensure leader is able to move to final destination in lf.py
+3. writes random points to file (randomPoints.csv)
+
+### createInitialConditions.py ###
+1. goes through edges.csv (file generated in graphyGraph.py)
+2. for each set of edges in file:
+    - sets up initial starting positions (using values in randomPoints.csv)
+    - sets up initial directed matrix (calculates distances using starting position values)
+    - calculates x/y differences between each pair of vertices and stores them in matrices
+    - all initial conditions are outputted to a file with the following naming convention: 
+      filename = "initialCond(" + str(self.N) + ")" + "(" + str(newGraph) + ")" + str(count) + "(" + self.counter + ")" + ".csv"
+      - newGraph is which undirected graph we are on 
+      - count is which directed graph we are one
+      - counter is which random point set (1->3) we are on 
+
+### lf.py ###
+1. reads in initial conditions from files generated in createInitialConditions.py
+2. runs leader follower movement
+3. keeps track of:
+    - distance between all vertices (edge and non-edge) throughout movement
+    - average distance between all vertices (edge and non-edge) throughout movement 
+    - position of each robot at each iteration
+4. outputs:
+    - RMSE values for all distances (edge and non-edge) (distances.csv)
+    - average distances values (edge and non-edge) (distances.csv)
+    - error for all distance vaalues (edge and non-edge) (distances.csv)
+    - position of all vertices at each iteration (pos.csv)
+    
+### finalCorrectPos.py ###
+1. for every 2 pairs of iterations (i.e. iter0 & iter1, iter1 & iter2, ... iter(t-1) & iter(t)):
+    - calculate correct position for all vertices except leader
+      a. tx & tx for 3rd column of transformation matrix are calculated by taking new x/y coordinates of leader (i.e. tx = iter(t) leader x position)
+      b. convert all vectors to originate from origin
+      c. calculate theta of leader/co-leader edge using dot product
+      d. set up transformation matrix
+      e. multiply transformation matrix by every xy coordinate pairing for all vertices excluding leader
+      f. output correct positions for all vertices (except leader) in correctPos.csv
