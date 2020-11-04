@@ -2,10 +2,13 @@ from itertools import combinations
 import sys
 import networkx as nx
 from networkx.algorithms import isomorphism
+import numpy as np
+import copy
 
 class graphyGraph:
     N = 0
     numAdd = 0
+    storedList = []
 
     def __init__(self, N):
         self.N = int(N)
@@ -50,57 +53,191 @@ class graphyGraph:
 
         return iso
 
-    def directedMatrix(self, temp, N):
-        # matrix = [[0 for i in range(N)] for j in range(N)]
-        tempOne = []
-        tempTwo = []
-        leader = 0
-        co_leader = 0
+    def countAppearances(self, leader, co_leader, temp, N):
+        dictV = {}
+        leaderSet = (leader, co_leader)
+
+        for i in range (N):
+            dictV[i] = 0
 
         for i in temp:
+            if i != leaderSet:
+                dictV[i[0]]+=1
+        return dictV
+
+    def countWrong(self, dictV, N, leader, co_leader):
+        for i in range(N):
+            if dictV[i] != 2 and i != leader and i != co_leader:
+                # print(i)
+                return False
+        return True
+
+    def findDegTwo(self, degree, N, leader, co_leader):
+        for i in range (N):
+            if degree[i] == 2 and outDegree[i] != 2:
+                return i
+        return -1
+
+    def updateDegree(self, N, temp, finished):
+        outDegree = {}
+
+        for i in range(int(N)):
+            outDegree[i] = 0
+
+        for i in temp: 
+            if finished[i[1]] == 1:
+                outDegree[i[0]]+=1
+
+        return outDegree
+
+    def updateFinished(self, outDegree, finished, N):
+        for i in range(int(N)):
+            if outDegree[i] == 2:
+                finished[i] = 1
+
+        return finished
+
+    def checkH1ConExists(self, leader, co_leader, temp, N):
+        for i in range(int(N)):
+            if i != leader and i != co_leader:
+                oneLead = (leader, i)
+                twoLead = (i, leader)
+
+                oneCo = (co_leader, i)
+                twoCo = (i, co_leader)
+
+                countTri = 0
+
+                for j in temp:
+                    if j == oneLead or j == twoLead or j == oneCo or j == twoCo:
+                        countTri+=1
+
+                if countTri == 2:
+                    return True
+        return False
+
+    def compareFinished(self, prevFin, finished):
+        for i in range (len(finished)):
+            if finished[i] != prevFin[i]:
+                return True
+        return False
+
+    def directedMatrix(self, temp, N):
+        degree = {}
+        outDegree = {}
+        directed = []
+        tempOne = []
+        prevFin = np.zeros(N)
+
+        for i in range(int(N)):
+            degree[i] = 0
+            outDegree[i] = 0
+
+        #count degree of all vertices in UNDIRECTED graph
+        for i in temp:
+            degree[i[0]]+=1
+            degree[i[1]]+=1
+
+        for i in temp:
+            directed = []
+            finished = np.zeros(int(N))
             leader = i[0]
             co_leader = i[1]
-            blah = []
-            dictV = {}
+            # print(leader)
+            # print(co_leader, "\n")
 
-            for k in range (N):
-                dictV[k] = 0
+            if self.checkH1ConExists(leader, co_leader, temp, N) == True:
+                finished[leader] = 1
+                finished[co_leader] = 1
 
-            # dictV[leader]+=1
-
-            for t in temp:
-                if (not (t[0] == leader and t[1] == co_leader)) and ((t[0] == leader or t[0] == co_leader) or (t[1] == leader or t[1] == co_leader)):
-                    if(t[0] == leader or t[0] == co_leader):
-                        dictV[t[1]]+=1
+                for j in temp:
+                    if j[0] == leader or j[0] == co_leader:
+                        directed.append((j[1], j[0]))
+                        outDegree[j[1]]+=1
                     else:
-                        dictV[t[0]]+=1
+                        directed.append(j)
+                # print("directed", directed)
 
-            for j in range (0, len(temp)):
-                if (temp[j][0] == leader or temp[j][0] == co_leader) and not (temp[j][0] == leader and temp[j][1] == co_leader): #need to check for temp[j][1] = leader/co?
-                    blah.append((temp[j][1], temp[j][0]))
-                    # dictV[temp[j][1]]+=1
+                outDegree = self.updateDegree(N, directed, finished)
 
-                     # temp[j] = (temp[j][1], temp[j][0])
-                else:
-                    if dictV[temp[j][0]] < 2 or temp[j][1] == leader or temp[j][1] == co_leader:
-                        blah.append(temp[j])
-                        # dictV[temp[j][0]]+=1
-                    else: #only follower case (check)
-                        blah.append((temp[j][1], temp[j][0]))
-                        dictV[temp[j][1]]+=1
+                for k in range(N):
+                    if outDegree[k] == 2:
+                        finished[k] = 1
 
-            tempOne.append(blah)
+                # completed = [leader, co_leader]
+                while(self.countWrong(outDegree, N, leader, co_leader) == False and self.compareFinished(prevFin, finished) == True):
+                    # print(outDegree)
+                    outDegree = self.updateDegree(N, directed, finished)
+                    prevFin = copy.copy(finished)
+                    finished = self.updateFinished(outDegree, finished, N)
 
+                    for v in range(len(finished)):
+                        if finished[v] == 1 and v != leader and v != co_leader:
+                            for j in directed:
+                                if j[0] == v and finished[j[1]] == 0:
+                                    directed[directed.index(j)] = (j[1], j[0])
+                                    outDegree[j[1]]+=1
+                                    outDegree = self.updateDegree(N, directed, finished)
+                                    finished = self.updateFinished(outDegree, finished, N)
+
+                outDegree = self.updateDegree(N, directed, finished)
+                if self.countWrong(outDegree, N, leader, co_leader) == True:
+                    tempOne.append(directed)
+                for i in range(int(N)):
+                    # degree[i] = 0
+                    outDegree[i] = 0
         return tempOne
 
+    # def checkIso(self, degreeList, temp, N):
 
+    def checkIso(self, degreeList, temp, N):
+        degree = {}
+        newList = []
+        # print(temp)
 
-        # #construct the undirected matrix
-        # for i in temp:
-        #     matrix[i[0]][i[1]] = 1
-        #     matrix[i[1]][i[0]] = 1
+        for i in range(int(N)):
+            degree[i] = 0
 
-        # return matrix
+        for i in temp:
+            # print(degree[i[0]])
+            degree[i[0]]+=1
+            degree[i[1]]+=1
+
+        for i in range(int(N)):
+            newList.append(degree[i])
+
+        newList.sort()
+
+        if newList not in degreeList:
+            degreeList.append(newList)
+
+        # print(newList)
+        return degreeList
+
+    def checkDirectedIso(self, degreeList, temp, N):
+        degIn = {}
+        degOut = {}
+        newList = []
+
+        for i in range(int(N)):
+            degIn[i] = 0
+            degOut[i] = 0
+
+        for i in temp:
+            degOut[i[0]]+=1
+            degIn[i[1]]+=1
+
+        for i in range(int(N)):
+            newList.append((degIn[i], degOut[i]))
+
+        newList.sort()
+
+        if newList not in degreeList:
+            degreeList.append(newList)
+
+        # print(newList)
+        return degreeList
+
 
     def findCycle(self, start, tempV, matrix, rows):
         for j in range (rows):
@@ -135,85 +272,151 @@ class graphyGraph:
                         return True
         return False
 
-    def getAllGraph(self, N):
-        file = open("edges.csv", "w")
+    def removeFlexible(self, N, edgeList):
+        counts = np.zeros(N)
 
+        for i in edgeList:
+            counts[i[0]]+=1
+            counts[i[1]]+=1
+
+        for i in counts:
+            if i == 1:
+                return False
+
+        return True
+
+    def getNonIsomorphic(self, N):
+        N = int(N)
         tempList = []
+        edgeList = []
+        temp = []
+        filename = "n" + str(N-1) + ".csv"
 
-        for i in range (int(N)):
+        fileEdges = open(filename, "r")
+
+        newVertex = N-1
+
+        for i in range (int(N-1)):
             tempList.append(i)
-
-        # tempList = [0, 1, 2, 3, 4]
 
         comb = combinations(tempList, 2)
 
-        edgeNumber = 2*len(tempList) - 3
+        list1 = []
 
-        edgeList = combinations(comb, edgeNumber) 
+        #for n = 5
+        # list1.append([(0, 1), (0, 2), (0, 3), (1, 2), (1, 3)])
+
+        #for n = 6
+        # list1 = [[(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4)], [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 4)], [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 4), (3, 4)]]
+       
+        #for n = 7
+        # list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 1)])
+        # list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 2)])
+        # list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 2), (5, 3)])
+        # list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 4), (5, 0), (5, 3)])
+        # list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 4), (5, 1), (5, 2)])
+        # list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 4), (5, 3), (5, 4)])
+
+       #for n = 8
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 1), (6, 0), (6, 1)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 1), (6, 0), (6, 2)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 1), (6, 2), (6, 3)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 2), (6, 0), (6, 2)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 2), (6, 0), (6, 3)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 2), (6, 1), (6, 2)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 2), (6, 2), (6, 3)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 0), (5, 2), (6, 3), (6, 4)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 2), (5, 3), (6, 2), (6, 3)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 2), (5, 3), (6, 2), (6, 4)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (5, 2), (5, 3), (6, 4), (6, 5)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 4), (5, 0), (5, 3), (6, 0), (6, 4)])
+        list1.append([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 4), (5, 0), (5, 3), (6, 4), (6, 5)])
+
+        combList = []
+        for j in comb:
+            combList.append(j)
+
+        for i in list1:
+            for j in combList:
+                temp = copy.copy(i)
+                temp.append((newVertex, j[0]))
+                temp.append((newVertex, j[1]))
+
+                edgeList.append(temp)
+
+        return edgeList
+
+    def getAllGraph(self, N):
+        if int(N) > 4:
+            edgeList = self.getNonIsomorphic(N)
+        else:
+            tempList = []
+
+            for i in range (int(N)):
+                tempList.append(i)
+
+            comb = combinations(tempList, 2)
+
+            edgeNumber = 2*len(tempList) - 3
+
+            edgeList = combinations(comb, edgeNumber) 
 
         tempy = []
 
+        filename = "n" + N + ".csv"
+        fileEdgeList = open(filename, "w")
+        file = open("edges.csv", "w")
+
         #only keep isomorphic graphs
+        index = 0
+        degreeList = []
         for i in edgeList:
-            # print(i)
-            if(self.isomorphism(i, tempy, N) == False):
+            index+=1
+            # if(self.isomorphism(i, tempy, N) == False and self.removeFlexible(self.N, i) == True):
+            #     tempy.append(i)
+            prevList = copy.copy(degreeList)
+            degreeList = self.checkIso(degreeList, i, N)
+
+            if(self.removeFlexible(self.N, i) == True and (len(degreeList) != len(prevList))):
+                #DO DIRECTED HERE AND IF NO DIRECTED GRAPHS ADDED DEGREELIST = PREVLIST
+                # print("here")
                 tempy.append(i)
-
-        #prints all non-iso graphs
-        # for i in tempy:
-        #     print(i)
-
-        #check cycle methods
-        # listT = {(0, 1), (1, 2), (2, 0)}
-        # print(self.checkCycle(listT, 4))
+            else:
+                degreeList = copy.copy(prevList)
 
         #convert to directed matrix
         temp = []
-
-        for i in tempy:
-            # print(i)
-            diM = self.directedMatrix(i, int(N))
-            switch = []
-
-            for j in diM:
-                switch.append(j)
-                temp.append(j)
-                # print(j)
-
-            # print("\n")
-            # print(i)
-            # temp.append(self.directedMatrix(i, int(N)))
-
-
-        # tempCount = 0
-        # for i in temp:
-        #     print(i)
-
-        finalList = []
-        N = int(N)
-        for i in temp:
-            # print(i)
-            if(not self.checkCycle(i, N)):
-                finalList.append(i)
-
-        # print("\n")
-
-        # for i in finalList:
-            # print(i)
 
         #write edges in file
         headers = "source, sink\n"
         file.write(headers)
 
-        for i in finalList: 
-            # print(i)
+        for i in tempy:
+            print(i)
             for j in i:
-                file.write(str(j[0]) + "," + str(j[1]) + ",\n")
-            file.write("\n")
+                fileEdgeList.write(str(j[0]) + "," + str(j[1]) + ",")
+            fileEdgeList.write("\n")
+            degreeList = []
+            diM = self.directedMatrix(i, int(N))
+            file.write("new undirected graph \n")
+            for j in diM:
+                prevList = copy.copy(degreeList)
+                degreeList = self.checkDirectedIso(degreeList, j, N)
+
+                if len(degreeList) != len(prevList) and not self.checkCycle(j, int(N)):
+                    temp.append(j)
+                    for k in j:
+                        file.write(str(k[0]) + "," + str(k[1]) + ",\n")
+                    file.write("\n")
+                else: 
+                    degreeList = copy.copy(prevList)
+
+        file.write("total\n")
+        file.write(str(len(temp)))
 
         file.close()
 
-        return edgeList
+        return temp
 
 if __name__ == '__main__':
     graphyGraph(sys.argv[1])
