@@ -1,3 +1,3 @@
 File descriptions:
 
-__hello__
+robotThesis.sh : runs simulations through bash scripting
