@@ -1,46 +1,50 @@
-#!/bin/bash
-#!/usr/bin/python
-
-#notes:
-# echo "Hello World"
-# old="output/old/$lib.dat"
-# Use $1 to get the first argument:
-# echo $1
-
 pip3 install networkx
 
-# python createInitialConditions.py $1
 mkdir n$1
 
-for counter in {1..3}
+for counter in {1..6}
 do
 	python graphyGraph.py $1
-	python generate3randompoints.py $1
-	python createInitialConditions.py $1 $counter
 
+	if [[ $counter -gt 3 ]]
+	then
+		python nonRandomSimulations.py $1
+		python createInitialConditions.py $1 $counter "1"
+		randomOrNotFilename="polygon"$counter
+	else
+		python generate3randompoints.py $1
+		python createInitialConditions.py $1 $counter "0"
+		randomOrNotFilename="rand"$counter
+	fi
+
+	mkdir $randomOrNotFilename
 	count=0
 	while read p; do
-	  mkdir $count"("$counter")"
+	  thirdString=""
+	  filename="${p/.csv/$thirdString}"
+	  mkdir $filename
 	  # echo "$p"
+	  python "convertToYed.py" $1 $p
 	  python "robotarium_python_simulator/lf.py" $1 $p
+	  python "robotarium_python_simulator/moveTogether.py" $1 $p
 	  python "robotarium_python_simulator/finalCorrectPos.py" $1 $p
-	  mv $p $count"("$counter")"
-	  mv correctPos.csv $count"("$counter")"
-	  mv pos.csv $count"("$counter")"
-	  mv distances.csv $count"("$counter")"
 
-	  mv $count"("$counter")" n$1
-	  mv Filenames$counter.txt n$1
+	  mv $p "${p/.csv/$thirdString}"
+	  mv correctPos.csv $filename
+	  mv lfPos.csv $filename
+	  mv togetherPos.csv $filename
+	  mv distances.csv $filename
+
+	  secondString=".graphml"
+	  mv "${p/.csv/$secondString}" $filename
+
+	  mv $filename $randomOrNotFilename
+
 	  let "count+=1"
 	done < Filenames$counter.txt
+	mv $randomOrNotFilename n$1
+	mv Filenames$counter.txt n$1
 done
 
+mv "n"$1".txt" n$1
 mv edges.csv n$1
-
-# mv initialCond.csv triangle3
-# mv correct.csv triangle3
-# mv pos.csv triangle3
-# mv distances.csv triangle3
-
-#take user input for file to parse and N vertices
-#use user input to create folder name :)
