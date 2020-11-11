@@ -1,8 +1,10 @@
+#!/bin/bash
+
 pip3 install networkx
 
 mkdir n$1
 
-for counter in {1..6}
+for counter in {5..6}
 do
 	python graphyGraph.py $1
 
@@ -19,17 +21,43 @@ do
 
 	mkdir $randomOrNotFilename
 	count=0
+	existing="none"
+	complete=0
 	while read p; do
+	  # echo $p
 	  thirdString=""
 	  filename="${p/.csv/$thirdString}"
 	  mkdir $filename
-	  # echo "$p"
+
 	  python "convertToYed.py" $1 $p
 	  python "robotarium_python_simulator/lf.py" $1 $p
-	  python "robotarium_python_simulator/moveTogether.py" $1 $p
+
+	  touch done.txt
+
+	  while [ ! -s done.txt ]; do
+		echo $p
+		python "robotarium_python_simulator/moveTogether.py" $1 $p
+	  done
+
+	  rm done.txt
+
+	  # python "robotarium_python_simulator/moveTogether.py" $1 $p
+
 	  python "robotarium_python_simulator/finalCorrectPos.py" $1 $p
 
-	  mv $p "${p/.csv/$thirdString}"
+	  # cutString="${p:18:7}"
+	  # echo "birthday-091216-pics" | cut -d'-' -f 2
+	  cutString="_"$(echo $p | cut -d'_' -f 3)
+	  # SUBSTR=$(echo $STR | cut -d'-' -f 2)
+
+	  # echo $cutString
+
+	  mkdir $cutString
+
+	  # echo $cutString
+	  python "printErrorResults.py" distances.csv correctPos.csv $p $1 $cutString
+
+	  mv $p $filename
 	  mv correctPos.csv $filename
 	  mv lfPos.csv $filename
 	  mv togetherPos.csv $filename
@@ -42,6 +70,24 @@ do
 
 	  let "count+=1"
 	done < Filenames$counter.txt
+
+	index=1
+	while read f; do 
+		cutString=_graph$index
+
+		python "sortErrorResults.py" averageDist$cutString.csv $1
+		python "sortErrorResults.py" errorDist$cutString.csv $1
+		python "sortErrorResults.py" rmseDist$cutString.csv $1
+		python "sortErrorResults.py" rmseCorrect$cutString.csv $1
+		mv rmseCorrect$cutString.csv $cutString
+		mv averageDist$cutString.csv $cutString
+		mv errorDist$cutString.csv $cutString
+		mv rmseDist$cutString.csv $cutString
+		mv $cutString $randomOrNotFilename
+
+		let "index+=1"
+	done < n$1.txt
+
 	mv $randomOrNotFilename n$1
 	mv Filenames$counter.txt n$1
 done
