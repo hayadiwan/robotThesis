@@ -4,7 +4,7 @@ pip3 install networkx
 
 mkdir n$1
 
-for counter in {5..6}
+for counter in {1..6}
 do
 	python graphyGraph.py $1
 
