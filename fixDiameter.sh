@@ -1,7 +1,9 @@
 # !/bin/bash
 
+#go through each set of points (3 random, 3 polygonal)
 for counter in {1..6}
 do
+	#rand1,2,3 / polygon4,5,6
 	if [[ $counter -gt 3 ]]
 	then
 		randomOrNotFilename="polygon"$counter
@@ -9,21 +11,21 @@ do
 		randomOrNotFilename="rand"$counter
 	fi
 
+	#navigates to folder (i.e. n1/rand1)
 	cd n$1/$randomOrNotFilename
 
 	count=0
+
+	#goes through all directories and identifies initial condition folders
 	for d in */ ; do
 		if [[ $count == 0 ]]; then
 			cd .. 
 			cd ..
 			let "count+=1"
 		fi
-		# cd n$1/polygon4
+		#goes into initial condition folder and changes graph diameter
 		if [[ $d == *"initialCond"* ]]; then
 			cutString=$(echo $d | cut -d'/' -f 1)
-	    # 	thirdString=""
-		  	# filename="${d///$thirdString}"
-		  	# echo "$cutString"
 	    	python diameter.py $1 "n$1/$randomOrNotFilename/$cutString/$cutString.csv"
 	    fi
 	done
