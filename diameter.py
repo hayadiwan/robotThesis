@@ -2,9 +2,11 @@ import sys
 from networkx.algorithms import isomorphism
 import networkx as nx
 
+#takes in arguments from command line (N: # of vertices, initFile = file containing initial conditions for graph)
 N = int(sys.argv[1])
 initFile = sys.argv[2]
 
+#instantiated graph with N nodes
 G = nx.Graph()
 G.add_nodes_from([0, N])
 
@@ -13,15 +15,14 @@ init = file.readlines()
 
 init = [x.strip() for x in init]
 
+#identifies leader and co-leader from initFile
 index = init.index("Leader:")
-# indices = [i for i, s in enumerate(content) if 'OVERALL:' in s]
-
 splitLine = init[index+1]
 leader = int(splitLine[0])
-
 splitLine = init[index+4]
 co = int(splitLine[0])
 
+#instantiates initial adjacency matrix
 table = []
 index = init.index("initial distances:")
 
@@ -29,17 +30,23 @@ for i in range (index + 1, index + N + 1):
 	splitLine = init[i].split(",")
 	table.append(splitLine)
 
+#adds edges to graph based on adjacency matrix
 for i in range (N):
 	for j in range (N):
 		if float(table[i][j]) != 0:
 			G.add_edge(i, j)
 
-# print(G.edges())
-
 visited = [leader, co]
-
 steps = 0
+
+"""
+constructs graph using H1 moves and records steps taken
+NOTE: one step can include the addition of multiple H1 moves
+i.e. if v2 and v3 can be added with starting edge01, that is ONE step
+i.e. if v3 can only be added after v2 then that equates to TWO steps
+"""
 while len(visited) != N:
+	#current keeps track of all vertices that can be added in next step
 	current = []
 	for i in range (N):
 		if i not in visited:
@@ -47,12 +54,14 @@ while len(visited) != N:
 			for j in visited:
 				if G.has_edge(i, j):
 					count+=1
+			#if vertex i is connected to two visited vertices then it is a valid H1 move
 			if count == 2:
 				current.append(i)
 	steps+=1
 	for i in current:
 		visited.append(i)
 
+#edits initial condition file to update graph diameter (was initially calculated wrong)
 index = init.index("Graph Diameter:")
 init[index+1] = str(steps)
 
