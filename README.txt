@@ -60,3 +60,9 @@ runs simulations through bash scripting
       d. set up transformation matrix
       e. multiply transformation matrix by every xy coordinate pairing for all vertices excluding leader
       f. output correct positions for all vertices (except leader) in correctPos.csv
+      
+### diameter.py ###
+1. essentially constructs a graph using H1 moves (given a starting edge)
+    - during construction, height of tree is calculated 
+    - each tree layer corresponds to all the possible next H1 moves given the previous layer
+2. for now, this file is also updating existing graph diameter values in initial condition file (previous calculation was incorrect)
