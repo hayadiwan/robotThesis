@@ -66,3 +66,8 @@ runs simulations through bash scripting
     - during construction, height of tree is calculated 
     - each tree layer corresponds to all the possible next H1 moves given the previous layer
 2. for now, this file is also updating existing graph diameter values in initial condition file (previous calculation was incorrect)
+
+### fixDiameter.sh ###
+script goes through all initial condition folders under some value for n and changes graph diameter using correct calculation
+
+
