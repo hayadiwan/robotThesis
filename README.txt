@@ -85,5 +85,14 @@ runs temp.py, getAverageFromOverall.py, and sortErrorResults.py in order to find
 **runs at graph level, random point level, across random points level
 
 ### sortErrorResults.py ###
+identifies which edge performs best for each error statistic (RMSE correct positions, RMSE distances, error distances)
 
 ### printErrorResults.py ###
+prints the error statistics to output files for all directed edges under one graph
+
+output files: averageDist_graph#.csv, errorDist_graph#.csv, rmseDist_graph#.csv, rmseCorrect_graph#.csv (graph# = graph1 or graph2 ...)
+
+### nonRandomSimulations.py ###
+1. for each x/y for each of n vertices coordinates generated based on where they would be in a standard polygon (i.e. n=4 is a square, n=5 is a pentagon, ...)
+2. spot 0 in each array holds a tighter range of random coordinates to ensure leader is able to move to final destination in lf.py
+3. writes points to file (polygonPoints.csv)
