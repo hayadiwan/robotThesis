@@ -78,3 +78,8 @@ compares performance of different graph/random point/edge combinations and ident
 
 ## temp.py ###
 same performace as getAverageFromOverall.py except it just focuses on RMSE for correct positionining over leader-follower movement
+
+### errorCompilingThings.sh ###
+runs temp.py, getAverageFromOverall.py, and sortErrorResults.py in order to find best performing edges
+
+**runs at graph level, random point level, across random points level
