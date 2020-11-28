@@ -76,4 +76,5 @@ compares performance of different graph/random point/edge combinations and ident
 
 **this file is run to compare combinations in one graph, then again in random points, then again across all random points (so you will have comparisons as to which edge performs best in a graph, and which edge perform best in a random point set, and which edge performs best among all random point sets)
 
-
+## temp.py ###
+same performace as getAverageFromOverall.py except it just focuses on RMSE for correct positionining over leader-follower movement
