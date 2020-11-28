@@ -70,4 +70,10 @@ runs simulations through bash scripting
 ### fixDiameter.sh ###
 script goes through all initial condition folders under some value for n and changes graph diameter using correct calculation
 
+### getAverageFromOverall.py ###
+compares performance of different graph/random point/edge combinations and identifies highest performing combo
+ - compares performance for average distances, distance % error, RMSE for distance
+
+**this file is run to compare combinations in one graph, then again in random points, then again across all random points (so you will have comparisons as to which edge performs best in a graph, and which edge perform best in a random point set, and which edge performs best among all random point sets)
+
 
