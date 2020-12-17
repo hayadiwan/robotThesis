@@ -1,10 +1,3 @@
-'''
-TODO: UPDATE DESCRIPTION
-
- Sean Wilson
- 10/2019
-'''
-
 #Import Robotarium Utilities
 import rps.robotarium as robotarium
 from rps.utilities.transformations import *
@@ -20,10 +13,10 @@ import math
 from matrix import *
 
 def distance(source_xy, target_xy):
-    x_dist = math.pow(source_xy[0] - target_xy[0], 2)
-    y_dist = math.pow(source_xy[1] - target_xy[1], 2)
-    distance = math.sqrt(x_dist+y_dist)
-    return distance
+	x_dist = math.pow(source_xy[0] - target_xy[0], 2)
+	y_dist = math.pow(source_xy[1] - target_xy[1], 2)
+	distance = math.sqrt(x_dist+y_dist)
+	return distance
 
 def distanceMatrix(endWeights, poses):
 	for i in range(0, len(currentDistance)):
@@ -32,7 +25,11 @@ def distanceMatrix(endWeights, poses):
 				dist = distance([poses[0][i], poses[1][i]], [poses[0][j], poses[1][j]])
 				endWeights[i][j] = dist
 				average[i][j] = dist + average[i][j]
-				distDiff[i][j]+= math.pow((L[i][j] - dist), 2)
+				error[i][j] = (abs((dist - distMatrix[i][j]) / distMatrix[i][j])) + error[i][j]
+				if L[i][j] != 0:
+					distDiff[i][j]+= math.pow((L[i][j] - dist), 2)
+				else:
+					distDiff[i][j]+= math.pow((L[j][i] - dist), 2)
 
 	return endWeights
 
@@ -54,13 +51,14 @@ def countNotCalculated(listX):
 	return countNot
 
 # Experiment Constants
-iterations = 1000 #Run the simulation/experiment for 5000 steps (5000*0.033 ~= 2min 45sec)
+iterations = 4000 #Run the simulation/experiment for 5000 steps (5000*0.033 ~= 2min 45sec)
 N=int(sys.argv[1]) #Number of robots to use, this must stay 4 unless the Laplacian is changed.
 
-waypoints = np.array([[0],[-0.8]]) #Waypoints the leader moves to.
+# waypoints = np.array([[-0.8, 0.8, 0.8, -0.8, 0],[-0.8, -0.8, 0.8, 0.8, 0]]) #Waypoints the leader moves to.
+waypoints = np.array([[0, 0.3, 0.6, 0.9, 1.2, 1.4, 1.5, 1.4, 1.2, 0.9, 0.6, 0.3, 0, -0.3, -0.6, -0.9, -1.2, -1.4, -1.5, -1.4, -1.2, -0.9, -0.6, -0.3, 0], [0, 0.2, 0.4, 0.6, 0.7, 0.4, 0, -0.2, -0.4, -0.6, -0.7, -0.4, 0, 0.2, 0.4, 0.6, 0.7, 0.4, 0, -0.2, -0.4, -0.6, -0.7, -0.4, 0]])
+numberOfPoints = len(waypoints[0])
 close_enough = 0.03; #How close the leader must get to the waypoint to move to the next one.
 
-#START FILE READ NEW
 rows, cols = (N, N) 
 L = [[0 for i in range(cols)] for j in range(rows)]
 startingXDist = [[0 for i in range(cols)] for j in range(rows)]
@@ -103,17 +101,32 @@ for i in range (startYinFile, startYinFile+N):
 
 startLinFile = startYinFile + N + 2
 
-#initialze starting distances
-tempIndex = 0
-for i in range (startLinFile, startLinFile+N):
-	tempM = content[i].split(",")
-	print(tempM)
-	for j in range (N):
-		L[tempIndex][j] = float(tempM[j]) 
-	tempIndex+=1
+for i in range(len(content)):
+	if content[i] == "initial distances:":
+		tempIndex = 0
+		for j in range (i+1, i+1+N):
+			splitLine = content[j].split(",")
+			for k in range (N):
+				L[tempIndex][k] = float(splitLine[k]) 
+			tempIndex+=1
 #END FILE READ NEW
 
+#UNDIRECTED CASE
+# for i in range (N):
+# 	for j in range (N):
+# 		if L[i][j] == 0 and i != j:
+# 			L[i][j] = L[j][i]
+
 L = np.array(L)
+
+rows, cols = (len(L), len(L)) 
+distMatrix = [[0 for i in range(cols)] for j in range(rows)]
+
+for i in range(len(L)):
+	for j in range(len(L)):
+		distMatrix[i][j] = distance((xInit[i], yInit[i]), (xInit[j], yInit[j]))
+
+distMatrix = np.array(distMatrix)
 
 # For computational/memory reasons, initialize the velocity vector
 dxi = np.zeros((2,N))
@@ -132,8 +145,6 @@ desired_distance = 0.3
 third_vector = np.zeros(N)
 
 initial_conditions = np.array([xInit, yInit,third_vector])
-
-# print(initial_conditions)
 
 # Instantiate the Robotarium object with these parameters
 r = robotarium.Robotarium(number_of_robots=N, show_figure=False, initial_conditions=initial_conditions, sim_in_real_time=True)
@@ -159,44 +170,34 @@ error = np.zeros([rows, cols], dtype = float)
 leader = 0
 co_leader = 0
 
-print(L)
-
 for i in range (rows):
 	coCount = 0
 	for j in range (cols):
 		if L[i][j] == 0:
 			coCount+=1
 	if coCount == len(L):
-		print("leader")
 		leader = i
 	elif coCount == (len(L)-1):
 		co_leader = i
 
-print(leader)
-print(co_leader)
-#END NEW 
-
 fileDist = open("distances.csv", "w")
-filePos = open("pos.csv", "w")
+filePos = open("lfPos.csv", "w")
 
 for t in range(iterations):
 	endWeights = distanceMatrix(endWeights, r.poses)
-	# print(average)
-	positions = distanceMatrix(positions, r.poses)
 
 	headers = "iteration,id,distances\n"
 	fileDist.write(headers)
 
 	index = 0
 	for ind in endWeights:
-		# fileDist.write("robot" + str(index))
 		tempStr = ""
 		for c in ind:
 			tempStr+=(str(c) + ", ")
-		index+=1
 		
 		fileDist.write(str(t) + "," + ("robot" + str(index)) + "," + tempStr)
 		fileDist.write("\n")
+		index+=1
 	fileDist.write("\n")
 
 	# Get the most recent pose information from the Robotarium. The time delay is
@@ -229,47 +230,13 @@ for t in range(iterations):
 	count = 0
 
 	dxi[:,[leader]] = leader_controller(x[:2,[leader]], waypoint)
-	# print(r.poses[leader][0], ",", r.poses[leader][1])
-	# print(np.linalg.norm(x[:2,[leader]]))
 	if np.linalg.norm(x[:2,[leader]] - waypoint) < close_enough:
-		for i in range (len(average)):
-			for j in range (len(average)):
-				if i != j:
-					average[i][j] = average[i][j] / t
-					distDiff[i][j] = math.sqrt(distDiff[i][j] / t)
-					if(L[i][j] != 0):
-						error[i][j] = 100 * ((average[i][j] - L[i][j]) / L[i][j])
+		state = (state + 1)%numberOfPoints
+		if state == 0:
+			break
+			t = iterations
 
-		fileDist.write("average: ")
-		fileDist.write("\n")
-	
-		for ind in average:
-			for c in ind:
-				fileDist.write(str(c) + ",")
-			fileDist.write("\n")
-		fileDist.write("\n")
-
-		fileDist.write("error: ")
-		fileDist.write("\n")
-	
-		for ind in error:
-			for c in ind:
-				fileDist.write(str(c) + ",")
-			fileDist.write("\n")
-		fileDist.write("\n")
-
-		fileDist.write("RMSE: ")
-		fileDist.write("\n")
-	
-		for ind in distDiff:
-			for c in ind:
-				fileDist.write(str(c) + ",")
-			fileDist.write("\n")
-		fileDist.write("\n")
-
-		state = (state + 1)%4
-
-	#Keep single integrator control vectors under specified magnitude
+	# Keep single integrator control vectors under specified magnitude
 	# Threshold control inputs
 	norms = np.linalg.norm(dxi, 2, 0)
 	idxs_to_normalize = (norms > magnitude_limit)
@@ -285,11 +252,40 @@ for t in range(iterations):
 	# Iterate the simulation
 	r.step()
 
+for i in range (len(average)):
+	for j in range (len(average)):
+		if i != j:
+			average[i][j] = average[i][j] / t
+			distDiff[i][j] = math.sqrt(distDiff[i][j] / t)
+			error[i][j] = error[i][j] / t
+
+fileDist.write("average: ")
+fileDist.write("\n")
+
+for ind in average:
+	for c in ind:
+		fileDist.write(str(c) + ",")
+	fileDist.write("\n")
+fileDist.write("\n")
+
+fileDist.write("error: ")
+fileDist.write("\n")
+
+for ind in error:
+	for c in ind:
+		fileDist.write(str(c) + ",")
+	fileDist.write("\n")
+fileDist.write("\n")
+
+fileDist.write("RMSE: ")
+fileDist.write("\n")
+
+for ind in distDiff:
+	for c in ind:
+		fileDist.write(str(c) + ",")
+	fileDist.write("\n")
+fileDist.write("\n")
+#Call at end of script to print debug information and for your script to run on the Robotarium server properly
 fileDist.close()
 filePos.close()
-
-print("done")
-
-
-#Call at end of script to print debug information and for your script to run on the Robotarium server properly
-r.call_at_scripts_end()
+# r.call_at_scripts_end()

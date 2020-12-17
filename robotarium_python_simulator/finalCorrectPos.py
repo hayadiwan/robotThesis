@@ -43,8 +43,8 @@ def calculateCorrecPos():
 	if theta > 1:
 		dotProduct-=0.0000000000000001
 		theta = dotProduct / magnitudes
-		print(dotProduct)
-		print(magnitudes)
+		# print(dotProduct)
+		# print(magnitudes)
 
 	theta = math.degrees(math.acos(theta))
 
@@ -78,9 +78,9 @@ leader = 0
 
 correctFile = open("correctPos.csv", "w")
 
-correctFile.write("iteration" + "," + "id" + "," + "x" + "," + "y" + "," + "distance to actual" + "," + "x-error" + "," + "y-error" + "\n")
+correctFile.write("iteration" + "," + "id" + "," + "x" + "," + "y" + "," + "distance to actual" + "\n")
 
-with open('pos.csv') as f:
+with open('lfPos.csv') as f:
     positions = f.readlines()
 
 with open(sys.argv[2]) as file:
@@ -154,9 +154,6 @@ for i in range(N+2, len(positions)):
 
 		transformMatrix = calculateCorrecPos() #store this value in a matrix
 
-		# print(leader)
-		# print(co)
-
 		#for each non leader/co-leader vertex create an xy matrixn and multipy by earlier matrix
 		#store results in file with associated robot id
 		for j in range(N):
@@ -165,24 +162,19 @@ for i in range(N+2, len(positions)):
 				newxyMatrix = np.matmul(transformMatrix, xyMatrix)
 				dist = distance((currentIter[j][0], currentIter[j][1]), (newxyMatrix[0], newxyMatrix[1]))
 
-				totalXDiff[j]+=math.pow((xyMatrix[0]-currentIter[j][0]), 2)
-				totalYDiff[j]+=math.pow((xyMatrix[1]-currentIter[j][1]), 2)
+				totalXDiff[j]+=math.pow((newxyMatrix[0]-currentIter[j][0]), 2)
+				totalYDiff[j]+=math.pow((newxyMatrix[1]-currentIter[j][1]), 2)
 
 				measuredDistFromLeader = distance((currentIter[j][0], currentIter[j][1]), (currentIter[leader][0], currentIter[leader][1]))
-				actualDistFromLeader = distance((xyMatrix[0], xyMatrix[1]), (currentIter[leader][0], currentIter[leader][1]))
+				actualDistFromLeader = distance((newxyMatrix[0], newxyMatrix[1]), (currentIter[leader][0], currentIter[leader][1]))
 
 				totalDistDiff[j]+=math.pow((actualDistFromLeader - measuredDistFromLeader), 2)
-
-				errorX = abs(calcError(currentIter[j][0], xyMatrix[0]))
-				errorY = abs(calcError(currentIter[j][1], xyMatrix[1]))
-
-				totalXError+=errorX
-				totalYError+=errorY
 
 				distMeasured = distance((currentIter[j][0], currentIter[j][1]), (currentIter[leader][0], currentIter[leader][1]))
 				distActual = distance((xyMatrix[0], xyMatrix[1]), (currentIter[leader][0], currentIter[leader][1]))
 				errorDist = calcError(distMeasured, distActual)
-				correctFile.write(str(iteration) + "," + ("robot" + str(j)) + "," + str(newxyMatrix[0]) + "," + str(newxyMatrix[1]) + "," + str(dist) + "," + str(errorX) + "," + str(errorY))
+				# correctFile.write(str(iteration) + "," + ("robot" + str(j)) + "," + str(newxyMatrix[0]) + "," + str(newxyMatrix[1]) + "," + str(dist) + "," + str(errorX) + "," + str(errorY))
+				correctFile.write(str(iteration) + "," + ("robot" + str(j)) + "," + str(newxyMatrix[0]) + "," + str(newxyMatrix[1]) + "," + str(dist))
 			correctFile.write("\n")
 
 		previousIter = copy.deepcopy(currentIter)
@@ -221,11 +213,6 @@ correctFile.write("RMSE DISTANCE VALUES:\n")
 for i in range(N):
 	correctFile.write(str(rmseDist[i]) + ",")
 correctFile.write("\n")
-
-correctFile.write("AVERAGE X ERROR:\n")
-correctFile.write(str(totalXError / int(iteration)) + "\n")
-correctFile.write("AVERAGE Y ERROR:\n")
-correctFile.write(str(totalYError / int(iteration)) + "\n")
 
 correctFile.close()
 

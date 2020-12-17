@@ -49,7 +49,7 @@ formation_control_gain = 10
 desired_distance = 0.3
 
 # Initial Conditions to Avoid Barrier Use in the Beginning.
-initial_conditions = np.array([[0, 0, 0, 0],[0.5, 0.5, 0.2, 0.2],[0, 0, 0, 0]])
+initial_conditions = np.array([[0, 0.5, 0, 0.5],[0, 0, -0.5, -0.5],[0, 0, 0, 0]])
 
 # Instantiate the Robotarium object with these parameters
 r = robotarium.Robotarium(number_of_robots=N, show_figure=True, initial_conditions=initial_conditions, sim_in_real_time=True)
