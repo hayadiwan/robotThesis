@@ -2,83 +2,83 @@
 
 pip3 install networkx
 
+#creates folder for n value (i.e. if you call ./robotThesis.sh 4 then all files are stored in n4)
+#only argument of robotThesis.sh is number of vertices
 mkdir n$1
 
-for counter in {1..6}
+#increase for loop upper bound to 6 if you want polygon simulations
+for counter in {1..3}
 do
-	python graphyGraph.py $1
+	#generates all acyclic persistent non-iso graphs on n vertices
+	python graphGenerator.py $1
 
+	#identifies if this is a random/polygon simulation and generates corresponding initial (x, y) coordinates
+	#also creates initial conditions for each directed graph
 	if [[ $counter -gt 3 ]]
 	then
 		python nonRandomSimulations.py $1
 		python createInitialConditions.py $1 $counter "1"
 		randomOrNotFilename="polygon"$counter
 	else
-		python generate3randompoints.py $1
+		python generateRandStartingPoints.py $1
 		python createInitialConditions.py $1 $counter "0"
 		randomOrNotFilename="rand"$counter
 	fi
 
 	mkdir $randomOrNotFilename
-	count=0
-	existing="none"
-	complete=0
+
+	#goes through al directed graphs under each of the point sets (i.e. rand1, rand2 are point sets)
 	while read p; do
-	  # echo $p
-	  thirdString=""
-	  filename="${p/.csv/$thirdString}"
+	  emptyString=""
+	  filename="${p/.csv/$emptyString}"
+
+	  #makes folder location for specific directed graph
 	  mkdir $filename
 
+	  #created yEd representation of graph
 	  python "convertToYed.py" $1 $p
+
+	  #runs leader follower on current graph
 	  python "robotarium_python_simulator/lf.py" $1 $p
 
+	  #if moveTogether.py completes it will write "done" in done.txt
+	  #if this doesn't happen run it again (basically run moveTogether.py on this graph until it completes)
 	  touch done.txt
-
 	  while [ ! -s done.txt ]; do
 		echo $p
 		python "robotarium_python_simulator/moveTogether.py" $1 $p
 	  done
-
 	  rm done.txt
 
-	  # python "robotarium_python_simulator/moveTogether.py" $1 $p
-
+	  #calculate correct positions at each iteration
 	  python "robotarium_python_simulator/finalCorrectPos.py" $1 $p
 
-	  # cutString="${p:18:7}"
-	  # echo "birthday-091216-pics" | cut -d'-' -f 2
+	  #cutString = _graph#
 	  cutString="_"$(echo $p | cut -d'_' -f 3)
-	  # SUBSTR=$(echo $STR | cut -d'-' -f 2)
 
-	  # echo $cutString
+	  # mkdir $cutString
+	  #prints all collected data to file
+	  python "printErrorResults.py" distances.csv correctPos.csv $p $1 $cutString $randomOrNotFilename
 
-	  mkdir $cutString
-
-	  # echo $cutString
-	  python "printErrorResults.py" distances.csv correctPos.csv $p $1 $cutString
-
+	  #moves all files into initialCond file for each directed graph
 	  mv $p $filename
 	  mv correctPos.csv $filename
 	  mv lfPos.csv $filename
 	  mv togetherPos.csv $filename
 	  mv distances.csv $filename
-
 	  secondString=".graphml"
 	  mv "${p/.csv/$secondString}" $filename
-
 	  mv $filename $randomOrNotFilename
-
-	  let "count+=1"
 	done < Filenames$counter.txt
 
 	index=1
+
+	#moves all error/data files into _graph# folder
 	while read f; do 
 		cutString=_graph$index
 
-		python "sortErrorResults.py" averageDist$cutString.csv $1
-		python "sortErrorResults.py" errorDist$cutString.csv $1
-		python "sortErrorResults.py" rmseDist$cutString.csv $1
-		python "sortErrorResults.py" rmseCorrect$cutString.csv $1
+		mkdir $cutString
+
 		mv rmseCorrect$cutString.csv $cutString
 		mv averageDist$cutString.csv $cutString
 		mv errorDist$cutString.csv $cutString
@@ -88,9 +88,17 @@ do
 		let "index+=1"
 	done < n$1.txt
 
+	#moves folder of data above into n# folder
 	mv $randomOrNotFilename n$1
+
+	#moves filenames of all directed graph under this point set into n# folder
 	mv Filenames$counter.txt n$1
 done
 
+#moves files that list undirected/directed graphs under this n value into n# folder
 mv "n"$1".txt" n$1
 mv edges.csv n$1
+
+#runs error comparison script and diameter script
+sh ./resultCompilation.sh $1
+sh ./fixDiameter.sh $1
