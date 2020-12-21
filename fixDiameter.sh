@@ -1,7 +1,7 @@
 # !/bin/bash
 
 #go through each set of points (3 random, 3 polygonal)
-for counter in {1..6}
+for counter in {1..3}
 do
 	#rand1,2,3 / polygon4,5,6
 	if [[ $counter -gt 3 ]]
@@ -23,10 +23,11 @@ do
 			cd ..
 			let "count+=1"
 		fi
-		#goes into initial condition folder and changes graph diameter
+		#goes into initial condition folder and changes graph diameter and creates charts for each directed graph
 		if [[ $d == *"initialCond"* ]]; then
 			cutString=$(echo $d | cut -d'/' -f 1)
 	    	python diameter.py $1 "n$1/$randomOrNotFilename/$cutString/$cutString.csv"
+	    	python charts.py $1 "n$1/$randomOrNotFilename/$cutString"
 	    fi
 	done
 done
