@@ -1,94 +1,79 @@
 import sys
 
-distFile = sys.argv[1]
-correcPosFile = sys.argv[2]
-initConditions = sys.argv[3]
-N = int(sys.argv[4])
+class printErrorResults:
+	def __init__(self, distFile, correctPosFile, initConditions, N, graphNumber, pointSet):
+		#initialize all variables
+		self.distFile = distFile
+		self.correctPosFile = correctPosFile
+		self.initConditions = initConditions
+		self.N = int(N)
+		self.graphNumber = graphNumber
+		self.pointSet = pointSet
 
-avgFile = open("averageDist" + sys.argv[5] + ".csv", "a")
-# print("averageDist" + sys.argv[5] + ".csv")
-errorFile = open("errorDist" + sys.argv[5] + ".csv", "a")
-rmseFile = open("rmseDist" + sys.argv[5] + ".csv", "a")
+		self.printAllToFile()
 
-with open(initConditions) as file:
-	init = file.readlines()
+	def writeMatrixToFile(self, file, keyword, content, index, addOnString):
+		#writes label to file
+		#i.e. "averages for _graph1 rand1 edge01:"
+		file.write(keyword + " for " + addOnString)
 
-init = [x.strip() for x in init]
+		#goes through matrix and writes values to file
+		for i in range(index+1, index + self.N + 1):
+			splitLine = content[i].split(",")
+			for j in splitLine:
+				file.write(j + ",")
+			file.write("\n")
+		file.write("\n")
 
-# print(init)
+	def readFile(self, filename):
+		#reads in file and strips characters like '\n'
+		with open(filename) as file:
+			content = file.readlines()
+		content = [x.strip() for x in content]
 
-leader = init[init.index("Leader:")+1]
-co = init[init.index("Co-leader:")+1]
+		#returns list of file contents
+		return content
 
-with open(distFile) as file:
-    distLines = file.readlines()
+	def printAllToFile(self):
+		#open all 4 data files
+		avgFile = open("averageDist" + self.graphNumber + ".csv", "a")
+		errorFile = open("errorDist" + self.graphNumber + ".csv", "a")
+		rmseFile = open("rmseDist" + self.graphNumber + ".csv", "a")
+		rmseCorrect = open("rmseCorrect" + self.graphNumber + ".csv", "a")
 
-distLines = [x.strip() for x in distLines]
+		#read in data from initial conditions file and all data files
+		init = self.readFile(self.initConditions)
+		distLines = self.readFile(self.distFile)
+		correctPos = self.readFile(self.correctPosFile)
 
-tempIndex = distLines.index("average:")
-avgFile.write("averages for edge" + leader + co + ":\n")
-for i in range(tempIndex+1, tempIndex + N + 1):
-	splitLine = distLines[i].split(",")
-	for j in splitLine:
-		avgFile.write(j + ",")
-	avgFile.write("\n")
+		#identifies leader and co-leader from initial conditions file
+		leader = init[init.index("Leader:")+1]
+		co = init[init.index("Co-leader:")+1]
 
-avgFile.write("\n")
+		#add on string is the label for each graph that appears on the file so it is clear which graph is being observed
+		#i.e. "averages for _graph1 rand1 edge01:"
+		addOnString = self.graphNumber + " " + self.pointSet + " edge" + leader + co + ":\n"
 
-tempIndex = distLines.index("error:")
-errorFile.write("errors for edge" + leader + co + ":\n")
-for i in range(tempIndex+1, tempIndex + N + 1):
-	splitLine = distLines[i].split(",")
-	for j in splitLine:
-		errorFile.write(j + ",")
-	errorFile.write("\n")
+		#writes data matrix to each of the files for average distance, error distance, rmse distance
+		index = distLines.index("average:")
+		self.writeMatrixToFile(avgFile, "averages", distLines, index, addOnString)
 
-errorFile.write("\n")
+		index = distLines.index("error:")
+		self.writeMatrixToFile(errorFile, "errors", distLines, index, addOnString)
 
-tempIndex = distLines.index("RMSE:")
-rmseFile.write("rmse for edge" + leader + co + ":\n")
-for i in range(tempIndex+1, tempIndex + N + 1):
-	splitLine = distLines[i].split(",")
-	for j in splitLine:
-		rmseFile.write(j + ",")
-	rmseFile.write("\n")
+		index = distLines.index("RMSE:")
+		self.writeMatrixToFile(rmseFile, "rmse", distLines, index, addOnString)
 
-rmseFile.write("\n")
+		#writes the RMSE value for how far vertex is from correct positition to file 
+		#note: this is done separately because it's not a matrix in file (it's just one line)
+		rmseCorrect.write("RMSE for " + addOnString)
+		index = correctPos.index("RMSE DISTANCE VALUES:")
+		splitLine = correctPos[index+1].split(",")
+		for i in splitLine:
+			rmseCorrect.write(i + ",")
+		rmseCorrect.write("\n\n")
 
-with open(correcPosFile) as file:
-    content = file.readlines()
-
-content = [x.strip() for x in content]
-
-tempIndex = content.index("RMSE X VALUES:")
-splitLine = content[tempIndex+1].split(",")
-rmseCorrect = open("rmseCorrect" + sys.argv[5] + ".csv", "a")
-rmseCorrect.write("RMSE X for edge" + leader + co + ":\n")
-for i in splitLine:
-	rmseCorrect.write(i + ",")
-rmseCorrect.write("\n")
-
-tempIndex = content.index("RMSE Y VALUES:")
-splitLine = content[tempIndex+1].split(",")
-# rmseCorrect = open("rmseCorrect.csv", "a")
-rmseCorrect.write("RMSE Y for edge" + leader + co + ":\n")
-for i in splitLine:
-	rmseCorrect.write(i + ",")
-rmseCorrect.write("\n")
-
-tempIndex = content.index("RMSE DISTANCE VALUES:")
-splitLine = content[tempIndex+1].split(",")
-# rmseCorrect = open("rmseCorrect.csv", "a")
-rmseCorrect.write("RMSE DISTANCE for edge" + leader + co + ":\n")
-for i in splitLine:
-	rmseCorrect.write(i + ",")
-rmseCorrect.write("\n\n")
-
-
-
-
-
-
-
+if __name__ == '__main__':
+    printErrorResults(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6])
 
 
