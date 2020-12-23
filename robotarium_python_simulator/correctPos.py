@@ -121,6 +121,8 @@ class correctPos:
 
 						#calculate distance between vertex currect position and where vertex should be 
 						dist = self.distance((currentIter[j][0], currentIter[j][1]), (newxyMatrix[0], newxyMatrix[1]))
+						currentIter[j][0] = newxyMatrix[0]
+						currentIter[j][1] = newxyMatrix[1]
 
 						#add squared distance values for RMSE calculation
 						rmse[j]+=math.pow(dist, 2)
