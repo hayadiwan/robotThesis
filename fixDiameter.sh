@@ -27,7 +27,7 @@ do
 		if [[ $d == *"initialCond"* ]]; then
 			cutString=$(echo $d | cut -d'/' -f 1)
 	    	python diameter.py $1 "n$1/$randomOrNotFilename/$cutString/$cutString.csv"
-	    	python charts.py $1 "n$1/$randomOrNotFilename/$cutString"
+	    	python3 charts.py $1 "n$1/$randomOrNotFilename/$cutString"
 	    fi
 	done
 done
