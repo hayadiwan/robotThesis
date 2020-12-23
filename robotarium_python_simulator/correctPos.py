@@ -42,18 +42,26 @@ class correctPos:
 		#convert theta to degrees
 		theta = math.degrees(math.acos(theta))
 
+		# math.acos(theta)
+
 		#adjust for positive or negative degree (this is just an extra check, shouldn't be needed)
-		if previousIter[leader][1] > currentIter[leader][1]:
-			if theta > 0:
-				theta = theta * -1
-		else:
-			if theta < 0:
-				theta = theta * -1
+		# if previousIter[leader][1] > currentIter[leader][1]:
+		# 	if theta > 0:
+		# 		theta = theta * -1
+		# else:
+		# 	if theta < 0:
+		# 		theta = theta * -1
+
+		# print((math.cos(math.radians(theta))))
+		# print((math.sin(math.radians(theta))))
+
+		cosVar = math.cos(math.radians(theta))
+		sinVar = math.sin(math.radians(theta))
 
 		#create the transformation matrix
 		transformMatrix = []
-		transformMatrix.append([math.cos(theta), -math.sin(theta), transitionX])
-		transformMatrix.append([math.sin(theta), math.cos(theta), transitionY])
+		transformMatrix.append([cosVar, -sinVar, transitionX])
+		transformMatrix.append([sinVar, cosVar, transitionY])
 		transformMatrix.append([0, 0, 1])
 
 		return transformMatrix
@@ -81,9 +89,9 @@ class correctPos:
 		initialMatrix = []
 
 		#find leader and co-leader
-		index = initialContent.index("Leader:")
-		leader = int(initialContent[index + 1])
-		co = int(initialContent[index + 4])
+		# index = initialContent.index("Leader:")
+		leader = 0
+		co = 1
 
 		previousIter = []
 		currentIter = []
@@ -110,7 +118,10 @@ class correctPos:
 					currentIter.append([float(splitPos[2]), float(splitPos[3])])
 
 				#calculate transformation matrix 
+				# print(previousIter)
+				# print(currentIter)
 				transformMatrix = self.calculateTransformationMatrix(currentIter, previousIter, leader, co)
+				print(transformMatrix)
 
 				#for each non leader vertex create an xy matrix and multipy by earlier matrix
 				#store results in file with associated robot id
