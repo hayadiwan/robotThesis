@@ -90,8 +90,9 @@ class correctPos:
 
 		#find leader and co-leader
 		# index = initialContent.index("Leader:")
-		leader = 0
-		co = 1
+		index = initialContent.index("Leader:")
+		leader = int(initialContent[index + 1])
+		co = int(initialContent[index + 4])
 
 		previousIter = []
 		currentIter = []
