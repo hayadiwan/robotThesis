@@ -1,11 +1,6 @@
 from itertools import combinations 
-import sys
-import networkx as nx
-from networkx.algorithms import isomorphism
+import sys, math, copy
 import numpy as np
-import copy
-import random
-import math
 
 class createInitialConditions:
 	N = 0
@@ -18,133 +13,125 @@ class createInitialConditions:
 
 		self.setup()
 
-
+	#finds distance between two points
 	def distance(self, source_xy, target_xy):
 	    x_dist = math.pow(source_xy[0] - target_xy[0], 2)
 	    y_dist = math.pow(source_xy[1] - target_xy[1], 2)
 	    distance = math.sqrt(x_dist+y_dist)
 	    return distance
 
+	#writes initial positions to file
+	def initialPosWrite(self, initial, name, file):
+		file.write(name + ":\n")
+		for i in range(len(initial)):
+			file.write(str(initial[i]) + ",")
+		file.write("\n")
+
+	#writes difference between x and y coordinates to file
+	#i.e. robot0 x coord has a difference of +5 from robot1 x coord 
+	def distancesWrite(self, title, L, initial, file):
+		file.write(title + ":\n")
+		for j in range(len(L)):
+			for k in range(len(L)):
+				if L[j][k] == 0:
+					file.write(str(L[j][k]) + ",")
+				else: 
+					file.write(str(initial[j] - initial[k]) + ",")
+			file.write("\n")
+		file.write("\n")
+
+	#identifies leader and co-leader from matrix
+	def findLeaderAndCo(self, L):
+		count = 0
+		leader = 0
+		co = 0
+
+		#goes through adjacency matrix and if the row has only one value then it is co leader (no values = leader)
+		for j in range(len(L)):
+			for k in range(len(L)):
+				if L[j][k] != 0:
+					count+=1
+			if count == 0:
+				leader = j
+			elif count == 1:
+				co = j
+			count = 0
+
+		return leader, co
+
 	def setup(self):
+		#reads in file
 		with open('edges.csv') as file:
 		    edgeList = file.readlines()
-
 		edgeList = [x.strip() for x in edgeList]
 
-		total = edgeList[len(edgeList) - 1]
-
-		count = 0
 		newGraph = 0
-		filenameFile = open("Filenames" + self.counter + ".txt", "w")
+
+		#directedList has the names of all the initialCond that are created in this python file
+		directedList = open("Filenames" + self.counter + ".txt", "w")
 		for i in range (len(edgeList)-3):
 			if (edgeList[i] == "new undirected graph" or edgeList[i] == "") and edgeList[i+1] != "new undirected graph":
-				if edgeList[i] == "":
-					count+=1
-					print("empty")
-				else:
+				if edgeList[i] != "":
 					newGraph+=1
 
-				filename = "initialCond(" + str(self.N) + ")" + "(" + str(newGraph) + ")" + str(count) + "(" + self.counter + ")" + ".csv"
-				# filename = "initialCond(" + str(self.N) + ").csv"
-				file = open(filename, "w")
-				print(filename)
-				filenameFile.write(filename + "\n")
-				# filenameFile.write("\n")
 				L = [[0 for m in range(self.N)] for n in range(self.N)]
 
+				#read in edges and create standard adjacency matrix with just 1s and 0s
 				for j in range(i+1, self.edges + i + 1):
 					splitList = edgeList[j].split(",")
-					L[int(splitList[0])][int(splitList[1])] = 1
+					x = int(splitList[0])
+					y = int(splitList[1])
+					L[x][y] = 1
 
-				# print(L)
+				#find leader and co-leader indices
+				leader, co = self.findLeaderAndCo(L)
 
-				leaderCount = 0
-				leader = 0
-				co = 0
+				#create initialCond file
+				filename = "initialCond_edge" + str(leader) + str(co) + "_graph" + str(newGraph) + "_" + str(self.counter) + ".csv"
+				file = open(filename, "w")
+				directedList.write(filename + "\n")
 
-				# print(self.N)
+				#open file with starting coordinates
+				if int(sys.argv[3]) == 1: #not random (polygon) case
+					fileInit = open("polygonPoints.csv", "r")
+				else: #random case
+					fileInit = open("randomPoints.csv", "r")
 
-				for j in range(len(L)):
-					for k in range(len(L)):
-						if L[j][k] != 0:
-							leaderCount+=1
-					if leaderCount == 0:
-						leader = j
-					elif leaderCount == 1:
-						co = j
-					leaderCount = 0
-
-				# initialX = np.zeros(self.N)
-
-				fileInit = open("randomPoints.csv", "r")
-
-				initialX = np.zeros(self.N)
-				initialY = np.zeros(self.N)
-
+				#reads in starting coordinates
 				content = fileInit.readlines()
 				content = [x.strip() for x in content] 
 
-				xInit = content[0].split(",")
-				yInit = content[1].split(",")
+				#puts initial coordinates into lists
+				initialX = content[0].split(",")
+				initialY = content[1].split(",")
 
+				#converts initial coordinates to float
 				for i in range(self.N):
-					initialX[i] = float(xInit[i])
-					initialY[i] = float(yInit[i])
+					initialX[i], initialY[i] = float(initialX[i]), float(initialY[i])
 
-				# initialX = [0.02187532, 0.22500333, 0.44572785, 0.16367191]
-				# initialY = [1.18925146, 1.21962259, 1.27345337, 1.29469984]
+				#swaps the "slightly ahead" position to the leader spot in the array (leader should be slightly ahead in Robotarium)
+				initialX[0], initialX[leader] = initialX[leader], initialX[0]
+				initialY[0], initialY[leader] = initialY[leader], initialY[0]
 
-				tempX = initialX[0]
-				tempY = initialY[0]
+				#writes initial coordinates to file
+				self.initialPosWrite(initialX, "initialX", file)
+				self.initialPosWrite(initialY, "initialY", file)
 
-				initialX[0] = initialX[leader]
-				initialX[leader] = tempX
+				#writes x/y distances to file
+				self.distancesWrite("initial x distances", L, initialX, file)
+				self.distancesWrite("initial y distances", L, initialY, file)
 
-				initialY[0] = initialY[leader]
-				initialY[leader] = tempY
+				#writes graph diameter, leader, co-leader to initialCond file
+				file.write("Graph Diameter:\n")
+				file.write("0\n")
 
-				file.write("initialX:\n")
-				for j in range(len(initialX)):
-					# if j != leader:
-					# 	initialX[j] = random.uniform(-0.5, 0.5)
-					# else:
-					# 	initialX[j] = random.uniform(-0.2, 0.2)
-					file.write(str(initialX[j]) + ",")
-				file.write("\n")
+				file.write("\nLeader:\n")
+				file.write(str(leader) + "\n")
 
-				# initialY = np.zeros(self.N)
+				file.write("\nCo-leader:\n")
+				file.write(str(co) + "\n\n")
 
-				file.write("initialY:\n")
-				for j in range(len(initialY)):
-					# if j != leader:
-					# 	initialY[j] = random.uniform(1.2, 1.4)
-					# else:
-					# 	initialY[j] = random.uniform(1.0, 1.2)
-					file.write(str(initialY[j]) + ",")
-				file.write("\n")
-
-				file.write("initial x distances:\n")
-				for j in range(len(L)):
-					for k in range(len(L)):
-						if L[j][k] == 0:
-							file.write(str(L[j][k]) + ",")
-						else: 
-							file.write(str(initialX[j] - initialX[k]) + ",")
-					file.write("\n")
-
-				file.write("\n")
-
-				file.write("initial y distances:\n")
-				for j in range(len(L)):
-					for k in range(len(L)):
-						if L[j][k] == 0:
-							file.write(str(L[j][k]) + ",")
-						else: 
-							file.write(str(initialY[j] - initialY[k]) + ",")
-					file.write("\n")
-
-				file.write("\n")
-
+				#writes initial distances between (x, y) coordinates for every graph edge to initialCond file
 				file.write("initial distances:\n")
 				for j in range(len(L)):
 					for k in range(len(L)):
@@ -154,7 +141,6 @@ class createInitialConditions:
 							dist = self.distance((initialX[j], initialY[j]), (initialX[k], initialY[k]))
 							file.write(str(dist) + ",")
 					file.write("\n")
-
 
 if __name__ == '__main__':
     createInitialConditions(sys.argv[1], sys.argv[2])
