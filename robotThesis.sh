@@ -9,19 +9,19 @@ mkdir n$1
 #increase for loop upper bound to 6 if you want polygon simulations
 for counter in {1..3}
 do
-	#generates all acyclic persistent non-iso graphs on n vertices
-	python graphGenerator.py $1
+	#generates all acyclic persistent non-iso graphs on n= vertices
+	python3 graphGenerator.py $1
 
 	#identifies if this is a random/polygon simulation and generates corresponding initial (x, y) coordinates
 	#also creates initial conditions for each directed graph
 	if [[ $counter -gt 3 ]]
 	then
-		python nonRandomSimulations.py $1
-		python createInitialConditions.py $1 $counter "1"
+		python3 nonRandomSimulations.py $1
+		python3 createInitialConditions.py $1 $counter "1"
 		randomOrNotFilename="polygon"$counter
 	else
-		python generateRandStartingPoints.py $1
-		python createInitialConditions.py $1 $counter "0"
+		python3 generateRandStartingPoints.py $1
+		python3 createInitialConditions.py $1 $counter "0"
 		randomOrNotFilename="rand"$counter
 	fi
 
@@ -36,29 +36,29 @@ do
 	  mkdir $filename
 
 	  #created yEd representation of graph
-	  python "convertToYed.py" $1 $p
+	  python3 "convertToYed.py" $1 $p
 
 	  #runs leader follower on current graph
-	  python "robotarium_python_simulator/lf.py" $1 $p
+	  python3 "robotarium_python_simulator/lf.py" $1 $p $2
 
 	  #if moveTogether.py completes it will write "done" in done.txt
 	  #if this doesn't happen run it again (basically run moveTogether.py on this graph until it completes)
 	  touch done.txt
 	  while [ ! -s done.txt ]; do
 		echo $p
-		python "robotarium_python_simulator/moveTogether.py" $1 $p
+		python3 "robotarium_python_simulator/moveTogether.py" $1 $p
 	  done
 	  rm done.txt
 
 	  #calculate correct positions at each iteration
-	  python "robotarium_python_simulator/finalCorrectPos.py" $1 $p
+	  python3 "robotarium_python_simulator/correctPos.py" $1 $p
 
 	  #cutString = _graph#
 	  cutString="_"$(echo $p | cut -d'_' -f 3)
 
 	  # mkdir $cutString
 	  #prints all collected data to file
-	  python "printErrorResults.py" distances.csv correctPos.csv $p $1 $cutString $randomOrNotFilename
+	  python3 "printErrorResults.py" distances.csv correctPos.csv $p $1 $cutString $randomOrNotFilename
 
 	  #moves all files into initialCond file for each directed graph
 	  mv $p $filename
@@ -101,4 +101,6 @@ mv edges.csv n$1
 
 #runs error comparison script and diameter script
 sh ./resultCompilation.sh $1
-sh ./fixDiameter.sh $1
+touch finishedRoute.txt
+sh ./fixDiameter.sh $1 $2
+mv finishedRoute.txt n$1
