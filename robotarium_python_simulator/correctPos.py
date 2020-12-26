@@ -1,7 +1,5 @@
-import sys
-import math
+import sys, math, copy
 import numpy as np
-import copy 
 
 class correctPos:
 	def __init__(self, N, initialCondFile):
@@ -31,6 +29,8 @@ class correctPos:
 		dotProduct = (prevCo[0] * curCo[0]) + (prevCo[1] * curCo[1])
 		magnitudes = self.distance(prevCo, (0, 0)) * self.distance(curCo, (0, 0))
 
+		print(dotProduct)
+		print(magnitudes)
 		#calculate theta
 		theta = dotProduct / magnitudes
 
@@ -41,19 +41,6 @@ class correctPos:
 
 		#convert theta to degrees
 		theta = math.degrees(math.acos(theta))
-
-		# math.acos(theta)
-
-		#adjust for positive or negative degree (this is just an extra check, shouldn't be needed)
-		# if previousIter[leader][1] > currentIter[leader][1]:
-		# 	if theta > 0:
-		# 		theta = theta * -1
-		# else:
-		# 	if theta < 0:
-		# 		theta = theta * -1
-
-		# print((math.cos(math.radians(theta))))
-		# print((math.sin(math.radians(theta))))
 
 		cosVar = math.cos(math.radians(theta))
 		sinVar = math.sin(math.radians(theta))
@@ -90,9 +77,8 @@ class correctPos:
 
 		#find leader and co-leader
 		# index = initialContent.index("Leader:")
-		index = initialContent.index("Leader:")
-		leader = int(initialContent[index + 1])
-		co = int(initialContent[index + 4])
+		leader = 0
+		co = 1
 
 		previousIter = []
 		currentIter = []
