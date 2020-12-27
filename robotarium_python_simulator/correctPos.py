@@ -28,9 +28,6 @@ class correctPos:
 		#calculate dot product and magnitude of vectors
 		dotProduct = (prevCo[0] * curCo[0]) + (prevCo[1] * curCo[1])
 		magnitudes = self.distance(prevCo, (0, 0)) * self.distance(curCo, (0, 0))
-
-		print(dotProduct)
-		print(magnitudes)
 		#calculate theta
 		theta = dotProduct / magnitudes
 
@@ -105,10 +102,7 @@ class correctPos:
 					currentIter.append([float(splitPos[2]), float(splitPos[3])])
 
 				#calculate transformation matrix 
-				# print(previousIter)
-				# print(currentIter)
 				transformMatrix = self.calculateTransformationMatrix(currentIter, previousIter, leader, co)
-				print(transformMatrix)
 
 				#for each non leader vertex create an xy matrix and multipy by earlier matrix
 				#store results in file with associated robot id
