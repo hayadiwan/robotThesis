@@ -13,7 +13,7 @@ runs simulations through bash scripting
 8. prints all data collected from simulation from each robot to one file for each statistic (i.e. writes average distance matrix for each directed graph onto one file)
 9. each step above is done 3*g times (3 times for each of the 3 random positions generated)
 10. runs resultCompilation.sh
-11. runs fixDaimeter.sh
+11. runs fixDiameter.sh
 
 ### graphyGraph.py ###
 1. if n <= 4
