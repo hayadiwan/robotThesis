@@ -26,28 +26,9 @@ pos = [x.strip() for x in pos]
 #identifies leader and co-leader from initFile
 index = init.index("Leader:")
 splitLine = init[index+1]
-leader = int(splitLine[0])
+leader = int(splitLine)
 splitLine = init[index+4]
-co = int(splitLine[0])
-
-tempList = []
-
-#read in final position set from positions file
-for i in range (len(pos)-N - 1, len(pos)-1):
-	splitLine = pos[i].split(",")
-
-	if int(splitLine[1][-1]) == leader:
-		tempList.append(float(splitLine[2]))
-		tempList.append(float(splitLine[3]))
-
-tempList = np.array(tempList)
-origin = np.array([0, 0])
-
-#if the leader is within the correct distance to the origin the full path has been completed
-if np.linalg.norm(tempList - origin) < close_enough:
-	file = open("finishedRoute.txt", "a")
-	splitInit = initFile.split("/")
-	file.write(splitInit[3] + "\n")
+co = int(splitLine)
 
 #instantiates initial adjacency matrix
 table = []
