@@ -4,12 +4,16 @@ File descriptions:
 runs simulations through bash scripting
 
 1. generates g number of graphs for some value of n vertices (graphyGraph.py)
-2. generates random points for each vertex (3 different sets of random points generated for each directed graph) (generate3randompoints.py)
+2. generates random points for each vertex (3 different sets of random points generated for each directed graph) (generateRandStartingPoints.py)
 3. create initial conditions (createInitialConditions.py)
-4. runs leader follower (move as a formation) (lf.py)
-5. calculated final positions for each of the positions printed in leader follower file (finalCorrectPos.py)
-6. each step above is done 3*g times (3 times for each of the 3 random positions generated)
-
+4. draw graph in yEd
+5. runs leader follower (move as a formation) (lf.py)
+6. runs move together simulation (move into formation) (moveTogether.py)
+7. calculates correct positions for each robot at each iteration (correctPos.py)
+8. prints all data collected from simulation from each robot to one file for each statistic (i.e. writes average distance matrix for each directed graph onto one file)
+9. each step above is done 3*g times (3 times for each of the 3 random positions generated)
+10. runs resultCompilation.sh
+11. runs fixDaimeter.sh
 
 ### graphyGraph.py ###
 1. if n <= 4
