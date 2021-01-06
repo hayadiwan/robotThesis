@@ -35,6 +35,17 @@ creates charts for all directed graphs (correct position vs measured position)
 3. stores all data from 1 and 2 into x/y lists
 4. plots data from lists in step 3 to a chart (one for each robot) (i.e. robot0.png)
 
+### convertToYed.py ###
+creates yEd representation of a graph 
+
+1. reads in adjacency matrix from corresponding initialCond file
+2. reads in starting x/y coord for each robot
+3. scales each x, y value (350 is just a chosen number since yEd is just for visual sake it can be anything)
+4. adds each node to pyyed graph with x/y coord from step 3
+5. adds edges to pyyed graph based on matrix from step 1
+6. converts graph to networkx representation 
+7. draws graph from part 6 into yEd
+
 ### generate3randompoints.py ###
 1. for each x/y for each of n vertices random coordinates are generated
 2. spot 0 in each array holds a tighter range of random coordinates to ensure leader is able to move to final destination in lf.py
@@ -78,10 +89,17 @@ create initialCond file for each directed graph (contains initial starting posit
       f. output correct positions for all vertices (except leader) in correctPos.csv
       
 ### diameter.py ###
-1. essentially constructs a graph using H1 moves (given a starting edge)
-    - during construction, height of tree is calculated 
-    - each tree layer corresponds to all the possible next H1 moves given the previous layer
-2. for now, this file is also updating existing graph diameter values in initial condition file (previous calculation was incorrect)
+gets diameter/length/whatever of graph 
+
+1. creates networkx graph with n vertices
+2. reads in lines from initialCond file
+3. reads in positions @ each iteration from lfPos.csv
+4. identifies leader/co from step 2
+5. initializes adjacency matrix from step 2
+6. adds edges to networkx graph based on step 5
+7. calculates how many H1 "moves" required to construct graph
+      -- note: two vertices can be in 1 "move" if they can both be added given the existing edges
+8. writes diameter to initialCond file 
 
 ### fixDiameter.sh ###
 script goes through all initial condition folders under some value for n and changes graph diameter using correct calculation
