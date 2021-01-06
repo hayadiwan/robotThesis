@@ -12,13 +12,11 @@ def distance(source_xy, target_xy):
 
 N = int(sys.argv[1])
 
-radiusRand = random.uniform(-0.5, 0.5)
-
-square = Polygon.regular(N, radius=radiusRand, center=(0,1), angle=360/N)
-
-square = np.array(square)
-
-# print(square)
+#generates polygon style (x, y) coordinates
+#if a larger polygon is desired change the radiusRand variable to have a larger range/be a larger number
+radiusRand = random.uniform(-0.2, 0.2)
+polygon = Polygon.regular(N, radius=radiusRand, center=(0,0), angle=360/N)
+polygon = np.array(polygon)
 
 initialX = np.zeros(N)
 initialY = np.zeros(N)
@@ -26,25 +24,21 @@ initialY = np.zeros(N)
 minDist = 9999999
 zeroIndex = -1
 
+#find spot in array that is closest to bottom of simulator (make sure one robot is in front)
 for i in range(N):
-	x = square[i][0]
-	y = square[i][1]
+	x = polygon[i][0]
+	y = polygon[i][1]
 	initialX[i] = x
 	initialY[i] = y
 
-	dist = distance((x, y), (0, -0.8))
+	dist = distance((x, y), (0, -0.8)) 
 	if dist < minDist:
 		minDist = dist
 		zeroIndex = i
 
-# tempX = initialX[0]
-# tempY = initialY[0]
-
-# initialX[0] = initialX[zeroIndex]
-# initialY[0] = initialY[zeroIndex]
-
-# initialX[zeroIndex] = tempX
-# initialY[zeroIndex] = tempY
+#swaps closest value found about to 0th position in array 
+initialX[0], initialX[zeroIndex] = initialX[zeroIndex], initialX[0]
+initialY[0], initialY[zeroIndex] = initialY[zeroIndex], initialY[0]
 
 file = open("polygonPoints.csv", "w")
 
