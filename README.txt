@@ -102,7 +102,12 @@ gets diameter/length/whatever of graph
 8. writes diameter to initialCond file 
 
 ### fixDiameter.sh ###
-script goes through all initial condition folders under some value for n and changes graph diameter using correct calculation
+script to go through all initialCond files and calculate length/diameter/whatever and create charts
+
+1. identify all initialCond folders in a n#/rand# directory 
+2. in each initialCond folder:
+      -- calculate length/diameter/whatever and write to initialCond file (diameter.py)
+      -- create charts and store in initialCond folder (charts.py)
 
 ### getAverageFromOverall.py ###
 compares performance of different graph/random point/edge combinations and identifies highest performing combo
