@@ -46,9 +46,9 @@ creates yEd representation of a graph
 6. converts graph to networkx representation 
 7. draws graph from part 6 into yEd
 
-### generate3randompoints.py ###
+### generateRandStartingPoints.py ###
 1. for each x/y for each of n vertices random coordinates are generated
-2. spot 0 in each array holds a tighter range of random coordinates to ensure leader is able to move to final destination in lf.py
+2. spot 0 in each array holds a tighter range of random coordinates to ensure leader is in front
 3. writes random points to file (randomPoints.csv)
 
 ### createInitialConditions.py ###
@@ -66,7 +66,13 @@ create initialCond file for each directed graph (contains initial starting posit
       - counter is which random point set (1->3) we are on 
 
 ### lf.py ###
+runs simulation where they move as a formation 
+
 1. reads in initial conditions from files generated in createInitialConditions.py
+2. reads in starting x/y coords and stores them in an array 
+3. creates initial conditions for simulator 
+4. reads in adjacency matrix from initialCond file
+5. identifies leader from initialCond file
 2. runs leader follower movement
 3. keeps track of:
     - distance between all vertices (edge and non-edge) throughout movement
@@ -75,18 +81,20 @@ create initialCond file for each directed graph (contains initial starting posit
 4. outputs:
     - RMSE values for all distances (edge and non-edge) (distances.csv)
     - average distances values (edge and non-edge) (distances.csv)
-    - error for all distance vaalues (edge and non-edge) (distances.csv)
+    - % error for all distance vaalues (edge and non-edge) (distances.csv)
     - position of all vertices at each iteration (pos.csv)
     
-### finalCorrectPos.py ###
+### correctPos.py ###
+calculate correct positions for each robot @ each iteration 
+
 1. for every 2 pairs of iterations (i.e. iter0 & iter1, iter1 & iter2, ... iter(t-1) & iter(t)):
     - calculate correct position for all vertices except leader
       a. tx & tx for 3rd column of transformation matrix are calculated by taking new x/y coordinates of leader (i.e. tx = iter(t) leader x position)
-      b. convert all vectors to originate from origin
+      b. convert vectors from "previous" step to originate from origin
       c. calculate theta of leader/co-leader edge using dot product
       d. set up transformation matrix
       e. multiply transformation matrix by every xy coordinate pairing for all vertices excluding leader
-      f. output correct positions for all vertices (except leader) in correctPos.csv
+      f. output correct positions for all vertices in correctPos.csv
       
 ### diameter.py ###
 gets diameter/length/whatever of graph 
@@ -109,29 +117,43 @@ script to go through all initialCond files and calculate length/diameter/whateve
       -- calculate length/diameter/whatever and write to initialCond file (diameter.py)
       -- create charts and store in initialCond folder (charts.py)
 
-### getAverageFromOverall.py ###
-compares performance of different graph/random point/edge combinations and identifies highest performing combo
- - compares performance for average distances, distance % error, RMSE for distance
+### resultCompilation.sh ###
+script to identify best edge for each error statistic 
 
-**this file is run to compare combinations in one graph, then again in random points, then again across all random points (so you will have comparisons as to which edge performs best in a graph, and which edge perform best in a random point set, and which edge performs best among all random point sets)
-
-### temp.py ###
-same performace as getAverageFromOverall.py except it just focuses on RMSE for correct positionining over leader-follower movement
-
-### errorCompilingThings.sh ###
-runs temp.py, getAverageFromOverall.py, and sortErrorResults.py in order to find best performing edges
+1. calls sortResults.py for rmseCorrect, errorDist, rmseDist
 
 **runs at graph level, random point level, across random points level
 
 ### sortErrorResults.py ###
 identifies which edge performs best for each error statistic (RMSE correct positions, RMSE distances, error distances)
 
+1. identifies current error file
+2. reads in lines of error file
+3. reads in first error matrix 
+4. checks to see if there is another error matrix, if so continue, otherwise stop 
+5. identifies second matrix 
+6. compares both matrices and counts number of times each performed better than the other
+7. best edge from step 6 becomes first matrix 
+8. read in next matrix 
+9. write best edge matrix to file in directory one up from existing (i.e. if in n#/rand# then write to file in n# directory) 
+
 ### printErrorResults.py ###
 prints the error statistics to output files for all directed edges under one graph
 
 output files: averageDist_graph#.csv, errorDist_graph#.csv, rmseDist_graph#.csv, rmseCorrect_graph#.csv (graph# = graph1 or graph2 ...)
 
+1. opens distances.csv and correctPos.csv
+2. reads in initialCond data, data for distances at each iteration, correct postion for each robot at each iteration
+3. identifies leader and co from initialCond file 
+4. writes data to compiled files described above 
+
 ### nonRandomSimulations.py ###
 1. for each x/y for each of n vertices coordinates generated based on where they would be in a standard polygon (i.e. n=4 is a square, n=5 is a pentagon, ...)
 2. spot 0 in each array holds a tighter range of random coordinates to ensure leader is able to move to final destination in lf.py
 3. writes points to file (polygonPoints.csv)
+
+### moveTogether.py ###
+runs simulation where they move into formation
+
+1. runs move together simulation
+2. when they're within 0.04 of their desired position stop
