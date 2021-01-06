@@ -15,15 +15,25 @@ runs simulations through bash scripting
 10. runs resultCompilation.sh
 11. runs fixDiameter.sh
 
-### graphyGraph.py ###
+### graphGenerator.py ###
+generates all non-isomorphic persistent acyclic leader-follower graphs on n vertices
+
 1. if n <= 4
       - generate all possible combinations of 2n-3 edges on n vertices
    else
       - use graphs generated for (n-1) and add all combos of new vertex to each graph generated for (n-1)
-2. remove flexible graphs, remove isomorphic graphs
+2. remove isomorphic graphs
 3. direct all remaining graphs for each leader/co-leader edge
 4. remove isomorphic directed graphs, remove directed graphs with cycles
 5. print final list of persistent directed acyclic graphs (edges.csv)
+
+### charts.py ###
+creates charts for all directed graphs (correct position vs measured position)
+
+1. reads in measured positions of each robot @ every iteration from lfPos.csv
+2. reads in correct positions of each robot @ every iteration from correctPos.csv
+3. stores all data from 1 and 2 into x/y lists
+4. plots data from lists in step 3 to a chart (one for each robot) (i.e. robot0.png)
 
 ### generate3randompoints.py ###
 1. for each x/y for each of n vertices random coordinates are generated
@@ -31,6 +41,8 @@ runs simulations through bash scripting
 3. writes random points to file (randomPoints.csv)
 
 ### createInitialConditions.py ###
+create initialCond file for each directed graph (contains initial starting positions, graph diameter, leader, co-leader, initial distance, initial x/y distances)
+
 1. goes through edges.csv (file generated in graphyGraph.py)
 2. for each set of edges in file:
     - sets up initial starting positions (using values in randomPoints.csv)
