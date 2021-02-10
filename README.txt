@@ -181,5 +181,32 @@ creates charts for RMSE/RMSD vs. Diameter values (within each value of n)
 
 5 charts total created for each value of n:
 
-1.  --> average rmse/rmsd value for the distance robot is from correct position 
-2. 
+1. rmseCorrect.png --> average rmse/rmsd value for the distance robot is from correct position 
+2. rmse.png --> average rmse/rmsd value for correct distance constraint vs measured distance constraint (edge & non-edge)
+3. rmseOnlyEdge.png --> same as rmse.png but only graph edges 
+4. rmseError.png --> average rmse/rmsd value of % error measurements for correct distance constraint vs measured distance constraint (edge & non-edge)
+5. rmseErrorOnlyEdge.png --> same as rmseError.png but only graph edges
+
+### errorToRMSE.py ### 
+reads distances @ each iteration (distances.csv) and calculates % error @ each iteration; % error then converted to rmse/rmsd values
+
+outputs rmseError.csv with adjacency matrices of converted % error --> rmse/rmsd values in each _graph# folder
+
+### rankResults.py ###
+Goes through unsorted files (outputted by averageRMSECompare.py) with average rmse/rmsd values and sorts them in ascending order
+
+output files end with "Ranking"
+
+Sorts through 5 total error files that have values for 5 error statistics listed in diamVsRMSDCharts.py description above
+
+### writeIterToFile.py ###
+Goes through lfPos.csv and finds iterations taken for formation to finish path and outputs it to file (iterationsTaken.csv --> sorted in bestIterations.py)
+
+### newResultComp.sh ###
+
+1. calls averageRMSECompare.py to tourney style compare...
+      - within undirected frameworks
+      - across all undirected frameworks
+      - across all random embeddings
+2. calls bestIteration.py to do same as #1 but with iteration values
+3. calls rankResults.py to rank all average rmse/rmsd values for the 5 error statistics listed under diamVsRMSDCharts.py description above
