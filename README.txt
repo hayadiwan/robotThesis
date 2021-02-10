@@ -157,3 +157,29 @@ runs simulation where they move into formation
 
 1. runs move together simulation
 2. when they're within 0.04 of their desired position stop
+
+### averageRMSECompare.py ###
+calculates one average RMSE/RMSD value and compares it 
+
+Two analysis functions:
+1. will write the averages of every valid simulation to a larger file (this file is ranked later)
+2. tournament style ranks the RMSE/RMSD value and collects best starting edge from comparison set 
+
+### bestIteration.py ###
+compares iterations taken to complete path and ranks them tournament style
+
+1. finds best starting edge (tournament style) and writes best edge to file
+
+### conversionsAndIterations.sh ###
+script that calls two files:
+
+1. errorToRMSE.py --> to convert % error values to RMSE/RMSD values
+2. writeIterToFile.py --> to retrieve iterations taken for each formation and write to file (values in output file are compared in bestIteration.py)
+
+### diamVsRMSDCharts.py ###
+creates charts for RMSE/RMSD vs. Diameter values (within each value of n) 
+
+5 charts total created for each value of n:
+
+1.  --> average rmse/rmsd value for the distance robot is from correct position 
+2. 
