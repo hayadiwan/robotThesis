@@ -1,6 +1,11 @@
 #!/bin/bash
 
-pip3 install networkx
+# pip3 install networkx
+# pip3 install matplotlib
+# pip3 install numpy
+# pip3 install cvxopt
+# pip3 install pyyed
+# pip3 install scipy
 
 #creates folder for n value (i.e. if you call ./robotThesis.sh 4 then all files are stored in n4)
 #only argument of robotThesis.sh is number of vertices
@@ -9,7 +14,7 @@ mkdir n$1
 #increase for loop upper bound to 6 if you want polygon simulations
 for counter in {1..3}
 do
-	#generates all acyclic persistent non-iso graphs on n= vertices
+	# #generates all acyclic persistent non-iso graphs on n= vertices
 	python3 graphGenerator.py $1
 
 	#identifies if this is a random/polygon simulation and generates corresponding initial (x, y) coordinates
@@ -39,24 +44,22 @@ do
 	  python3 "convertToYed.py" $1 $p
 
 	  #runs leader follower on current graph
-	  python3 "robotarium_python_simulator/lf.py" $1 $p $2
+	  python3 "robotarium_python_simulator/lf.py" $1 $p $2 0
 
 	  #if moveTogether.py completes it will write "done" in done.txt
 	  #if this doesn't happen run it again (basically run moveTogether.py on this graph until it completes)
-	  touch done.txt
-	  while [ ! -s done.txt ]; do
-		echo $p
-		python3 "robotarium_python_simulator/moveTogether.py" $1 $p
-	  done
-	  rm done.txt
+	 #  touch done.txt
+	 #  while [ ! -s done.txt ]; do
+		# echo $p
+		# python3 "robotarium_python_simulator/moveTogether.py" $1 $p
+	 #  done
+	 #  rm done.txt
 
 	  #calculate correct positions at each iteration
 	  python3 "robotarium_python_simulator/correctPos.py" $1 $p
 
-	  #cutString = _graph#
 	  cutString="_"$(echo $p | cut -d'_' -f 3)
 
-	  # mkdir $cutString
 	  #prints all collected data to file
 	  python3 "printErrorResults.py" distances.csv correctPos.csv $p $1 $cutString $randomOrNotFilename
 
@@ -64,7 +67,7 @@ do
 	  mv $p $filename
 	  mv correctPos.csv $filename
 	  mv lfPos.csv $filename
-	  mv togetherPos.csv $filename
+	  # mv togetherPos.csv $filename
 	  mv distances.csv $filename
 	  secondString=".graphml"
 	  mv "${p/.csv/$secondString}" $filename
@@ -100,7 +103,11 @@ mv "n"$1".txt" n$1
 mv edges.csv n$1
 
 #runs error comparison script and diameter script
-sh ./resultCompilation.sh $1
-touch finishedRoute.txt
+# touch finishedRoute.txt
 sh ./fixDiameter.sh $1 $2
-mv finishedRoute.txt n$1
+sh ./resultCompilation.sh $1
+
+mv n$1 finishedSim
+mv finishedRoute.txt finishedSim/n$1
+
+sh ./newResultComp.sh $1
