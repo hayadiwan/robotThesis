@@ -1,7 +1,7 @@
 # !/bin/bash
 
 
-# sh ./conversionsAndIterations.sh $1
+sh ./conversionsAndIterations.sh $1
 
 #goes through rand1, rand2, rand3
 #if you want to add folders keep same naming convention and increase for loop upper bound
