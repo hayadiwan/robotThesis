@@ -210,3 +210,6 @@ Goes through lfPos.csv and finds iterations taken for formation to finish path a
       - across all random embeddings
 2. calls bestIteration.py to do same as #1 but with iteration values
 3. calls rankResults.py to rank all average rmse/rmsd values for the 5 error statistics listed under diamVsRMSDCharts.py description above
+
+### aggregateCarts.py ###
+performs same functionality as diamVsRMSDCharts.py but outputs 5 graphs across all values of n (aggregate comparison)
