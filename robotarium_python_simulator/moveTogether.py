@@ -75,7 +75,6 @@ weights = np.array(weights)
 
 # Experiment constants
 iterations = 800
-# N = 5
 
 #Limit maximum linear speed of any robot
 magnitude_limit = 0.15
@@ -89,32 +88,31 @@ si_barrier_cert = create_single_integrator_barrier_certificate_with_boundary()
 si_to_uni_dyn = create_si_to_uni_dynamics()
 
 for k in range(iterations):
-    # Get the poses of the robots
     x = r.get_poses()
 
+    #write position of each robot to file
     for i in range (N):
-        file.write(str(k) + "," + ("robot" + str(i)) + "," + str(r.poses[0][i]) + "," + str(r.poses[1][i]))
+        file.write(str(k) + "," + ("robot" + str(i)) + "," + str(x[0][i]) + "," + str(x[1][i]))
         file.write("\n")
     file.write("\n")
 
-    # print(r.poses[1][0])
-
+    #if distance from robotA to robotB is within 0.04 of desired distance increase countEnough
     closeEnough = 0
     for i in range(N):
         for j in range(N):
             if weights[i][j] != 0:
-                dist = distance((r.poses[0][i], r.poses[1][i]), (r.poses[0][j], r.poses[1][j]))
+                dist = distance((x[0][i], x[1][i]), (x[0][j], x[1][j]))
                 if abs(dist - weights[i][j]) < 0.04:
                     closeEnough+=1
 
+    #if all robots are close enough to desired constraints end the simulation
     if closeEnough == N:
         file.write("iterations taken:\n")
         file.write(str(k))
-        # print(k)
         file.close()
-        # print("done with loop")
         fileDone = open("done.txt", "w")
         fileDone.write("done")
+        r.call_at_scripts_end()
         exit(0)
 
     # Initialize a velocity vector
@@ -149,5 +147,6 @@ fileDone = open("done.txt", "w")
 fileDone.write("done")
 fileDone.close()
 print("done with loop")
+r.call_at_scripts_end()
 #Call at end of script to print debug information and for your script to run on the Robotarium server properly
 # r.call_at_scripts_end()
