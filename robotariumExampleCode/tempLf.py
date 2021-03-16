@@ -135,6 +135,7 @@ def setInit():
 
 	    # Iterate the simulation
 	    r.step()
+    #print how far each robot is from their desired starting positions once they start moving
 	print(distList)
 
 # Experiment Constants
@@ -168,52 +169,26 @@ L = [[0 for i in range(cols)] for j in range(rows)]
 startingXDist = [[0 for i in range(cols)] for j in range(rows)]
 startingYDist = [[0 for i in range(cols)] for j in range(rows)]
 
-xInit = np.array([0.03477222,	0.047327503,	0.006523209,	-0.39168755,	0.081298936,	0.210920789,	0.288425012,	-0.459513626])
-yInit = np.array([0.737637707,	0.533273754,	0.575588036,	0.465930691,	0.548636651,	0.639222506,	0.647641872,	0.438902681])
-# with open(initCondFile) as f:
-#     content = f.readlines()
-# content = [x.strip() for x in content] 
-# print(content)
-
-# tempX = content[1].split(",")
-# tempY = content[3].split(",")
-# xInit, yInit = [], []
-
-# #initialize starting x/y-coord
-# for i in range (N):
-# 	xInit.append(float(tempX[i]))
-# 	yInit.append(float(tempY[i]))
+#set up initial condition points
+xInit = np.array([-0.09058949891226337, -0.3054735507552907, -0.46357320758660714, -0.1422233565231661, 0.40267179251306495, -0.2750819901126337, 0.436821975784938, -0.21073639652014298])
+yInit = np.array([0.8766176996648941, 0.4308308553453131, 0.4842908782549765, 0.4615894802075852, 0.5345775134613702, 0.6919585121420708, 0.50575300516742, 0.654308850226152])
 
 # Initial Conditions to Avoid Barrier Use in the Beginning.
 third_vector = np.zeros(N)
 initial_conditions = np.array([xInit, yInit, [0,	0,	0,	0,	0,	0,	0,	0]])
-# print(initial_conditions)
 
+#instantiate leader
 leader = 0
 
-L = np.array([[0,	0,	0,	0,	0,	0,	0,	0],
-				[0.20474926,	0,	0,	0,	0,	0,	0,	0],
-				[0.16449347,	0.05878341,	0,	0,	0,	0,	0,	0],
-				[0.5056606,	0.44415009,	0,	0,	0,	0,	0,	0],
-				[0.19464361,	0.03728373,	0,	0,	0,	0,	0,	0],
-				[0.20177678,	0,	0.21407409,	0,	0,	0,	0,	0],
-				[0,	0,	0,	0.703968799,	0.22957187,	0,	0,	0],
-				[0,	0,	0,	0,	0,	0.69972161,	0.77652061,	0]])
-
-# for i in range(len(content)):
-# 	if content[i] == "initial distances:":
-# 		tempIndex = 0
-# 		#read in initial distances between robots (graph edges only) and puts distances in matrix L
-# 		for j in range (i+1, i+1+N):
-# 			splitLine = content[j].split(",")
-# 			for k in range (N):
-# 				L[tempIndex][k] = float(splitLine[k]) 
-# 			tempIndex+=1
-# 	elif content[i] == "Leader:":
-# 		#stores leader robot id
-# 		leader = int(content[i+1])
-
-# L = np.array(L)
+#instantiate adjacency matrix
+L = np.array([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 
+	[0.4948747986156571, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 
+	[0.5413290882024326, 0.16689360544874618, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 
+	[0.41822778267074406, 0.16612260207522755, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 
+	[0.6002484407282738, 0.7157046850921875, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 
+	[0.261029681925079, 0.0, 0.28045460457814736, 0.0, 0.0, 0.0, 0.0, 0.0], 
+	[0.6447507156002089, 0.0, 0.0, 0.5807270562016899, 0.0, 0.0, 0.0, 0.0], 
+	[0.2526984399310285, 0.0, 0.0, 0.0, 0.6249841593004429, 0.0, 0.0, 0.0]])
 
 #UNDIRECTED CASE
 if undirected == 1:
@@ -236,6 +211,7 @@ robotariumInit = np.array([xPos, yPos, [0,0,0,0,0,0,0,0]])
 # Instantiate the Robotarium object with these parameters
 r = robotarium.Robotarium(number_of_robots=N, show_figure=True, initial_conditions=robotariumInit, sim_in_real_time=True)
 
+#get robots to their starting positions 
 setInit()
 
 x = r.get_poses()
@@ -313,17 +289,11 @@ for t in range(iterations):
 	#if leader is close enough to the next waypoint (destination point) move to the next waypoint
 	if np.linalg.norm(x[:2,[leader]] - waypoint) < close_enough:
 		state = (state + 1)%numberOfPoints
-		# print(state)
-
-		# if state == 5:
-		# 	print(distList)
+		
 		#if state == 0 then full path has been completed so write all data and exit
 		if state == 0:
-			fileFinished = open("finishedRoute.txt", "a")
-			
 			fileDist.write(str(t))
 			calculateDataAndWriteToFile(t)
-			print(distList)
 			r.call_at_scripts_end()
 			exit(0)
 
@@ -344,5 +314,3 @@ for t in range(iterations):
 	r.step()
 
 calculateDataAndWriteToFile(t)
-#Call at end of script to print debug information and for your script to run on the Robotarium server properly
-# r.call_at_scripts_end()
