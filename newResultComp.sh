@@ -1,7 +1,7 @@
 # !/bin/bash
 
 
-sh ./conversionsAndIterations.sh $1
+# sh ./conversionsAndIterations.sh $1
 
 #goes through rand1, rand2, rand3
 #if you want to add folders keep same naming convention and increase for loop upper bound
@@ -71,7 +71,10 @@ python3 averageRMSECompare.py bestAvgErrorRmseOnlyEdges.csv $1 $directory 1 1
 #find fewest number of iterations taken
 python3 bestIteration.py $directory
 
-#order all average RMSD values from valid simulations
+#get averages and place items in list
+python3 makeLists.py $1
+
+# #order all average RMSD values from valid simulations
 python3 rankResults.py $1
 
 #make appropriate directories and move files into place
@@ -108,5 +111,7 @@ mv $directory/bestAvgRmseList.csv $directory/Ranking/Unsorted
 mv $directory/bestAvgRmseCorrectList.csv $directory/Ranking/Unsorted
 mv $directory/bestAvgRmseOnlyEdgesList.csv $directory/Ranking/Unsorted
 
-#create RMSD vs diameter charts 
+# #create RMSD vs diameter charts 
 sh ./charts.sh $1
+
+python3 aggregateCharts.py
