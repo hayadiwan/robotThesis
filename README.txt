@@ -213,3 +213,6 @@ Goes through lfPos.csv and finds iterations taken for formation to finish path a
 
 ### aggregateCarts.py ###
 performs same functionality as diamVsRMSDCharts.py but outputs 5 graphs across all values of n (aggregate comparison)
+
+### makeLists.py ###
+calculates average rmsd values for each valid simulation and writes them to "List.csv" files 
