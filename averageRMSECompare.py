@@ -24,14 +24,6 @@ class averageRMSECompare:
 		avgOne = self.getAvg(firstTable, correct, L)
 		avgTwo = self.getAvg(secondTable, correct, L)
 
-		#writes information to file to be ranked later
-		filename = "finishedSim/n" + str(self.N) + "/" + keyword + "List.csv"
-		file = open(filename, "a")
-		file.write(firstEdge+"\n")
-		file.write(str(avgOne) + "\n")	
-		file.write(secondEdge+"\n")
-		file.write(str(avgTwo) + "\n")
-
 		return self.compareAverages(firstEdge, secondEdge, avgOne, avgTwo)
 
 	#converts matrix to an asymetric matrix
@@ -124,6 +116,8 @@ class averageRMSECompare:
 		content = [x.strip() for x in content]
 
 		firstEdge = content[0]
+		splitLine = content[0].split(" ")
+		initialCondFile = "initialCond_" + splitLine[4][:-1] + splitLine[2] + "_" + splitLine[3][-1] + ".csv"
 		bestEdge = firstEdge
 		secondEdge = ""
 		avgOne, avgTwo, bestAvg = 0, 0, 0
@@ -217,12 +211,6 @@ class averageRMSECompare:
 			matrixFile = open(self.directory + "/" + keyword + ".csv", "a")
 			matrixFile.write(bestEdge + "\n")
 			matrixFile.write(str(bestAvg) + "\n")
-
-		#writes the edge and it's value to a list that will evantually be ranked
-		filename = "finishedSim/n" + str(self.N) + "/" + keyword + "List.csv"
-		file = open(filename, "a")
-		file.write(bestEdge+"\n")
-		file.write(str(bestAvg) + "\n")
 
 		#write best edge label to current file
 		openFile = open(self.errorFile, "a")
