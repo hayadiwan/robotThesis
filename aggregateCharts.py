@@ -4,8 +4,8 @@ import sys
 
 class aggregateCharts:
 	def __init__(self):
-		self.diamValues = []
-		self.rmsdValues = []
+		# self.diamValues = []
+		# self.rmsdValues = []
 		self.filename = ""
 
 		directory1 = "/Ranking/bestAvgRmseCorrectListRanking.csv"
@@ -13,12 +13,32 @@ class aggregateCharts:
 		directory3 = "/Ranking/OnlyEdges/bestAvgRmseOnlyEdgesListRanking.csv"
 		directory4 = "/Ranking/EdgeAndNonEdge/bestAvgErrorRmseListRanking.csv"
 		directory5 = "/Ranking/EdgeAndNonEdge/bestAvgRmseListRanking.csv"
+		directory6 = "/errorListList.csv"
+		directory7 = "/errorListOnlyEdgesList.csv"
 
 		tempList = [directory1, directory2, directory3, directory4, directory5]
+		# tempList = [directory6, directory7]
+
 
 		for j in tempList:
+			# print(len(self.diamValues))
+			self.diamValues = []
+			self.rmsdValues = []
+			self.avgValues = np.zeros(10)
+			self.numberAtEach = np.zeros(10)
 			for i in range (4, 12):
 				self.createCharts("finishedSim/n" + str(i) + j, i)
+
+			for i in range (len(self.avgValues)):
+				size = len(self.diamValues)
+
+				self.avgValues[i] = self.avgValues[i]/size
+
+			print(j)
+			print(np.array(self.avgValues))
+			# print(self.numberAtEach)
+			# print(len(self.diamValues))
+
 			self.drawCharts(self.filename)
 
 	def drawCharts(self, filename):
@@ -46,6 +66,11 @@ class aggregateCharts:
 			self.filename = "rmseCorrect"
 		elif "Error" in directory:
 			self.filename = "rmseError"
+
+			# if "errorList" not in directory:
+			# 	self.filename = "rmseError"
+			# else:
+			# 	self.filename = "error"
 		else:
 			self.filename = "rmse"
 
@@ -71,11 +96,15 @@ class aggregateCharts:
 				#gets diameter of observed graph from initialCond file
 				diam = int(init[init.index("Graph Diameter:") + 1])
 
+				self.numberAtEach[diam-1]+=1
+
 				#adds diameter value to end of list
 				self.diamValues.append(diam)
 			else:
 				#if at odd spot in content just add float RMSD value to end of list
 				self.rmsdValues.append(float(content[i]))
+
+				self.avgValues[self.diamValues[-1]-1]+=float(content[i]) 
 
 if __name__ == '__main__':
     aggregateCharts()
