@@ -5,13 +5,22 @@ import sys
 class diamVsRMSDCharts:
 	def __init__(self, N):
 		self.N = int(N)
-		
+		# self.avgValues = np.zeros(10)
+
+		directory1 = "/Ranking/bestAvgRmseCorrectListRanking.csv"
+		directory2 = "/Ranking/OnlyEdges/bestAvgErrorRmseOnlyEdgesListRanking.csv"
+		directory3 = "/Ranking/OnlyEdges/bestAvgRmseOnlyEdgesListRanking.csv"
+		directory4 = "/Ranking/EdgeAndNonEdge/bestAvgErrorRmseListRanking.csv"
+		directory5 = "/Ranking/EdgeAndNonEdge/bestAvgRmseListRanking.csv"
+		directory6 = "/errorListList.csv"
+		directory7 = "/errorListOnlyEdgesList.csv"
+
+		tempList = [directory1, directory2, directory3, directory4, directory5]
+		# tempList = [directory6, directory7]
+
 		#walks through error file and creates charts for each of the 5 error types
-		self.createCharts("finishedSim/n" + str(self.N) + "/Ranking/bestAvgRmseCorrectListRanking.csv")
-		self.createCharts("finishedSim/n" + str(self.N) + "/Ranking/OnlyEdges/bestAvgErrorRmseOnlyEdgesListRanking.csv")
-		self.createCharts("finishedSim/n" + str(self.N) + "/Ranking/OnlyEdges/bestAvgRmseOnlyEdgesListRanking.csv")
-		self.createCharts("finishedSim/n" + str(self.N) + "/Ranking/EdgeAndNonEdge/bestAvgErrorRmseListRanking.csv")
-		self.createCharts("finishedSim/n" + str(self.N) + "/Ranking/EdgeAndNonEdge/bestAvgRmseListRanking.csv")
+		for j in tempList:
+			self.createCharts("finishedSim/n" + str(self.N) + j)
 
 	def createCharts(self, directory):
 		with open(directory) as f:
@@ -33,6 +42,8 @@ class diamVsRMSDCharts:
 
 		rmsdValues = []
 		diamValues = []
+		avgValues = np.zeros(10)
+		numFormations = np.zeros(10)
 
 		for i in range (len(content)):
 			#if at even spot in content we are looking at edge name (not RMSD value)
@@ -52,9 +63,31 @@ class diamVsRMSDCharts:
 
 				#adds diameter value to end of list
 				diamValues.append(diam)
+				numFormations[diam-1]+=1
 			else:
 				#if at odd spot in content just add float RMSD value to end of list
 				rmsdValues.append(float(content[i]))
+
+				avgValues[diamValues[-1]-1]+=float(content[i]) 
+
+
+		sumVal = 0
+		totalFormations = 0
+		for i in range (len(avgValues)):
+			size = len(diamValues)
+
+			avgValues[i] = avgValues[i]/size
+			sumVal+=avgValues[i]
+
+			totalFormations+=numFormations[i]
+
+		sumVal = sumVal / 9
+
+		print(directory)
+		print(np.array(avgValues))
+		# print(sumVal)
+		print(np.array(numFormations))
+		# print(diamValues)
 
 		#generate random set of colors to use
 		colors = np.random.rand(len(rmsdValues))
