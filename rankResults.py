@@ -3,17 +3,18 @@ import numpy as np
 import copy
 import math
 
-
 class rankResults:
 	def __init__(self, N):
 		self.N = int(N)
 
 		#rank all individual error files
-		self.rank("bestAvgErrorRmseList.csv")
-		self.rank("bestAvgRmseCorrectList.csv")
-		self.rank("bestAvgRmseList.csv")
-		self.rank("bestAvgErrorRmseOnlyEdgesList.csv")
-		self.rank("bestAvgRmseOnlyEdgesList.csv")
+		self.rank("avgErrorRmseList.csv")
+		self.rank("avgRmseCorrectList.csv")
+		self.rank("avgRmseList.csv")
+		self.rank("avgErrorRmseOnlyEdgesList.csv")
+		self.rank("avgRmseOnlyEdgesList.csv")
+		self.rank("percentErrorList.csv")
+		self.rank("percentErrorOnlyEdgesList.csv")
 
 	#reads content in a file, cleans it, returns it
 	def readContent(self, filename):
@@ -24,20 +25,24 @@ class rankResults:
 		return content
 
 	def rank(self, errorFile):
-		#identifies filename base
+		# identifies filename base
 		if "error" in errorFile or "Error" in errorFile:
-			keyword = "bestAvgErrorRmse"
+			if "percentError" in errorFile:
+				keyword = "percentError"
+			else:
+				keyword = "avgErrorRmse"
 		elif "correct" in errorFile or "Correct" in errorFile:
-			keyword = "bestAvgRmseCorrect"
+			keyword = "avgRmseCorrect"
 		else:
-			keyword = "bestAvgRmse"
+			keyword = "avgRmse"
 
 		if "OnlyEdges" in errorFile:
 			keyword+="OnlyEdges"
 
 		#reads in values to rank
 		directory = "finishedSim/n" + str(self.N)
-		content = self.readContent(directory + "/" + keyword + "List.csv")
+		# directory = "n" + str(self.N)
+		content = self.readContent(directory + "/" + errorFile)
 
 		visited = []
 		graphNames = []
@@ -52,7 +57,7 @@ class rankResults:
 
 		tempList = []
 
-		file = open(directory + "/" + keyword + "ListRanking.csv", "a")
+		file = open(directory + "/" + keyword + "Ranking.csv", "a")
 
 		#writes edges and their RMSD values in ascending order to file
 		#only writes edges once 
