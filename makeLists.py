@@ -5,15 +5,19 @@ class makeLists:
 	def __init__(self, N):
 		self.N = int(N)
 		self.onlyEdges = 0
+		self.directoryStart = "finishedSim/n" + str(self.N)
+		# self.directoryStart ="n" + str(self.N)
 
 		self.goThroughValidSim()
 
 	def goThroughValidSim(self):
 		#read in finishedRoute.txt to see valid simulations
-		route = "finishedSim/n" + str(self.N) + "/finishedRoute.txt"
+		route = self.directoryStart + "/finishedRoute.txt"
 		with open(route) as file:
 			routeContent = file.readlines()
 		routeContent = [x.strip() for x in routeContent]
+
+		# print(len(routeContent))
 
 		#go through all valid simulations
 		for i in routeContent:
@@ -24,8 +28,8 @@ class makeLists:
 			splitLine = splitDir.split("_")
 
 			#instantiates initialCond directory and directory for error files
-			initDirectory = "finishedSim/n" + str(self.N) + "/rand" + splitLine[3] + "/" + splitDir + "/" + i
-			directory = "finishedSim/n" + str(self.N) + "/rand" + splitLine[3] + "/_" + splitLine[2] + "/"
+			initDirectory = self.directoryStart + "/rand" + splitLine[3] + "/" + splitDir + "/" + i
+			directory = self.directoryStart + "/rand" + splitLine[3] + "/_" + splitLine[2] + "/"
 
 			#name of the formation we are looking for 
 			edgeName = "_" + splitLine[2] + " rand" + splitLine[3] + " " + splitLine[1]
@@ -34,6 +38,7 @@ class makeLists:
 			filename1 = "rmseCorrect_" + splitLine[2] + ".csv"
 			filename2 = "rmseError.csv"
 			filename3 = "rmseDist_" + splitLine[2] + ".csv"
+			filename4 = "errorDist_" + splitLine[2] + ".csv"
 
 			#goes through (edges & non edges) and only edges
 			for i in range (2):
@@ -41,9 +46,11 @@ class makeLists:
 
 				#correct pos is excluded from edge/non-edge because it's realted to V not E
 				if self.onlyEdges == 0:
-					filenames = [(filename1, "RMSE", 0), (filename2, "rmse", self.N), (filename3, "rmse", self.N)]
+					# filenames = [((filename4, "errors", self.N))]
+					filenames = [(filename1, "RMSE", 0), (filename2, "rmse", self.N), (filename3, "rmse", self.N), (filename4, "errors", self.N)]
 				else:
-					filenames = [(filename2, "rmse", self.N), (filename3, "rmse", self.N)]
+					# filenames = [((filename4, "errors", self.N))]
+					filenames = [(filename2, "rmse", self.N), (filename3, "rmse", self.N), (filename4, "errors", self.N)]
 
 				#instantiate starting matrix
 				L = self.readInit(initDirectory)
@@ -61,14 +68,19 @@ class makeLists:
 			with open(initDirectory) as file:
 				init = file.readlines()
 			init = [x.strip() for x in init]
+			# init = [x.replace(",", "") for x in init]
 
 			#find initial distance adjacency matrix
-			index = init.index("initial distances:")
+			# index = init.index("initial distances:")
+			index = [idx for idx, s in enumerate(init) if 'initial distances:' in s][0]
+
+			# print(initDirectory)
 
 			tempIndex = 0
 			#go through initial distance matrix and wherever there is an edge change 0 to 1 in L
 			for i in range (index + 1, index + 1 + self.N):
 				splitLine = init[i].split(",")
+				# print(splitLine)
 
 				for j in range (self.N):
 					if float(splitLine[j]) != 0:
@@ -82,6 +94,7 @@ class makeLists:
 
 	def readErrorFile(self, edgeName, filename, keyword, directory, upperBound, L):
 		#read in error file
+		# print(directory + filename)
 		with open(directory + filename) as file:
 			content = file.readlines()
 		content = [x.strip() for x in content]
@@ -90,12 +103,15 @@ class makeLists:
 
 		#sets up name for file we are writing to
 		if "error" in filename or "Error" in filename:
-			tempName = "bestAvgErrorRmse"
+			if "errorDist" in filename:
+				tempName = "percentError"
+			else:
+				tempName = "avgErrorRmse"
 		elif "correct" in filename or "Correct" in filename:
-			tempName = "bestAvgRmseCorrect"
+			tempName = "avgRmseCorrect"
 			correct = True
 		else:
-			tempName = "bestAvgRmse"
+			tempName = "avgRmse"
 
 		if self.onlyEdges == 1:
 			tempName+="OnlyEdges"
@@ -124,7 +140,7 @@ class makeLists:
 				avg = self.getAvg(table, addLines, correct, L)
 
 		#write formation name and corresponding average value to file
-		listFilename = "finishedSim/n" + str(self.N) + "/" + tempName + "List.csv"
+		listFilename = self.directoryStart + "/" + tempName + "List.csv"
 		listFile = open(listFilename, "a")
 		listFile.write(writeLine+"\n")
 		listFile.write(str(avg) + "\n")
