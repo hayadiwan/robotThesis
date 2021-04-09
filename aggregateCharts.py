@@ -4,8 +4,6 @@ import sys
 
 class aggregateCharts:
 	def __init__(self):
-		# self.diamValues = []
-		# self.rmsdValues = []
 		self.filename = ""
 
 		directory1 = "/Ranking/bestAvgRmseCorrectListRanking.csv"
@@ -16,30 +14,57 @@ class aggregateCharts:
 		directory6 = "/errorListList.csv"
 		directory7 = "/errorListOnlyEdgesList.csv"
 
-		tempList = [directory1, directory2, directory3, directory4, directory5]
-		# tempList = [directory6, directory7]
+		tempList = [directory1, directory2, directory3, directory4, directory5, directory6, directory7]
+		file = open("aggregateData.csv", "w")
+		self.numberAtEach = np.zeros(9)
+		self.totalTable = np.zeros([9, 7], dtype = float)
 
-
+		index = 0
+		#go through each of the data files
 		for j in tempList:
-			# print(len(self.diamValues))
+			upperBound = 8
 			self.diamValues = []
 			self.rmsdValues = []
-			self.avgValues = np.zeros(10)
-			self.numberAtEach = np.zeros(10)
-			for i in range (4, 12):
+			self.avgValues = np.zeros(9)
+			self.numberAtEach = np.zeros(9)
+
+			#goes through values of n=4 --> n=upperBound
+			for i in range (4, upperBound):
+				#collects data to be drawn on charts
 				self.createCharts("finishedSim/n" + str(i) + j, i)
 
+			#averages all average lists/tables
 			for i in range (len(self.avgValues)):
-				size = len(self.diamValues)
+				if self.avgValues[i] != 0:
+					self.avgValues[i] = self.avgValues[i]/self.numberAtEach[i]
+				self.totalTable[i][index] = self.avgValues[i]
 
-				self.avgValues[i] = self.avgValues[i]/size
-
-			print(j)
-			print(np.array(self.avgValues))
-			# print(self.numberAtEach)
-			# print(len(self.diamValues))
-
+			#draws charts from data collected in createCharts
 			self.drawCharts(self.filename)
+
+			#write values to file
+			file.write(j + "\n")
+
+			for k in range (len(self.avgValues)):
+				file.write(str(self.avgValues[k]) + "\n")
+			file.write("\n")
+
+			index+=1
+
+
+		#write data to file
+		file.write("TOTAL VALID ACROSS ALL N:\n")
+		for i in range (len(self.numberAtEach)):
+			file.write(str(self.numberAtEach[i]) + "\n")
+		file.write("\n")
+
+		file.write("TOTAL TABLE:\n")
+		for i in range(9):
+			tempString = ""
+			for j in range(7):
+				tempString+=(str(self.totalTable[i][j]) + ",")
+			file.write(tempString + "\n")
+
 
 	def drawCharts(self, filename):
 		#generate random set of colors to use
@@ -65,12 +90,10 @@ class aggregateCharts:
 		if "Correct" in directory:
 			self.filename = "rmseCorrect"
 		elif "Error" in directory:
-			self.filename = "rmseError"
-
-			# if "errorList" not in directory:
-			# 	self.filename = "rmseError"
-			# else:
-			# 	self.filename = "error"
+			if "percentError" in directory:
+				self.filename = "percentError"
+			else:
+				self.filename = "rmseError"
 		else:
 			self.filename = "rmse"
 
