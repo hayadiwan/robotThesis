@@ -1,7 +1,7 @@
 # !/bin/bash
 
 
-# sh ./conversionsAndIterations.sh $1
+sh ./conversionsAndIterations.sh $1
 
 #goes through rand1, rand2, rand3
 #if you want to add folders keep same naming convention and increase for loop upper bound
@@ -99,17 +99,21 @@ mv $directory/bestAvgRmseCorrect.csv $directory/Tournament/AverageRMSE
 mv $directory/bestAvgRmseOnlyEdges.csv $directory/Tournament/AverageRMSE/OnlyEdges
 mv $directory/bestAvgErrorRmseOnlyEdges.csv $directory/Tournament/AverageRMSE/OnlyEdges
 
-mv $directory/bestAvgErrorRmseListRanking.csv $directory/Ranking/EdgeAndNonEdge
-mv $directory/bestAvgRmseCorrectListRanking.csv $directory/Ranking
-mv $directory/bestAvgRmseListRanking.csv $directory/Ranking/EdgeAndNonEdge
-mv $directory/bestAvgErrorRmseOnlyEdgesListRanking.csv $directory/Ranking/OnlyEdges
-mv $directory/bestAvgRmseOnlyEdgesListRanking.csv $directory/Ranking/OnlyEdges
+mv $directory/avgErrorRmseRanking.csv $directory/Ranking/EdgeAndNonEdge
+mv $directory/avgRmseCorrectRanking.csv $directory/Ranking
+mv $directory/avgRmseRanking.csv $directory/Ranking/EdgeAndNonEdge
+mv $directory/avgErrorRmseOnlyEdgesRanking.csv $directory/Ranking/OnlyEdges
+mv $directory/avgRmseOnlyEdgesRanking.csv $directory/Ranking/OnlyEdges
+mv $directory/percentErrorRanking.csv $directory/Ranking/EdgeAndNonEdge
+mv $directory/percentErrorOnlyEdgesRanking.csv $directory/Ranking/OnlyEdges
 
-mv $directory/bestAvgErrorRmseList.csv $directory/Ranking/Unsorted
-mv $directory/bestAvgErrorRmseOnlyEdgesList.csv $directory/Ranking/Unsorted
-mv $directory/bestAvgRmseList.csv $directory/Ranking/Unsorted
-mv $directory/bestAvgRmseCorrectList.csv $directory/Ranking/Unsorted
-mv $directory/bestAvgRmseOnlyEdgesList.csv $directory/Ranking/Unsorted
+mv $directory/avgErrorRmseList.csv $directory/Ranking/Unsorted
+mv $directory/avgErrorRmseOnlyEdgesList.csv $directory/Ranking/Unsorted
+mv $directory/avgRmseList.csv $directory/Ranking/Unsorted
+mv $directory/avgRmseCorrectList.csv $directory/Ranking/Unsorted
+mv $directory/avgRmseOnlyEdgesList.csv $directory/Ranking/Unsorted
+mv $directory/percentErrorList.csv $directory/Ranking/Unsorted
+mv $directory/percentErrorOnlyEdgesList.csv $directory/Ranking/Unsorted
 
 # #create RMSD vs diameter charts 
 sh ./charts.sh $1
