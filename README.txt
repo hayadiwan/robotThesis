@@ -15,7 +15,7 @@ runs simulations through bash scripting
 10. runs resultCompilation.sh
 11. runs fixDiameter.sh
 
-### graphGenerator.py ###
+### graphyGraph.py ###
 generates all non-isomorphic persistent acyclic leader-follower graphs on n vertices
 
 1. if n <= 4
@@ -216,3 +216,10 @@ performs same functionality as diamVsRMSDCharts.py but outputs 5 graphs across a
 
 ### makeLists.py ###
 calculates average rmsd values for each valid simulation and writes them to "List.csv" files 
+
+### getSpreadsheetValues.py ###
+splits values up by embedding and places average %error/RMSD values in table format (diameter vs. value of n)
+- basically to put in spreadsheet easier
+
+### rankAndMove.sh ###
+script that puts all average %error/RMSD values in lists, ranks them, and sorts them into correct folders
